@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <title>ポップアップ</title>
-  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/base.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <header class="row between">
     <h1 id="product"></h1>
-    <label class="row" title="OFF にすると、振り分けを一時的に止めます">
-      <span id="pauseLabel">振り分け ON</span>
+    <label class="row">
+      <span id="pauseLabel">自動移動 ON</span>
       <input type="checkbox" id="enabled" checked>
     </label>
   </header>
@@ -20,14 +21,13 @@
   <section>
     <label class="row">
       <input type="checkbox" id="aliasEnabled">
-      <span>ファイルの表示名を、リンクの文字などに変える<br>
-        <span class="muted small">オフのときは、ファイル名は何も変わりません（あとから個別に変更もできます）</span></span>
+      <span>ファイルの表示名をリンク文字などに変更する</span>
     </label>
   </section>
 
   <section id="ruleSection">
     <h2>このページのルール</h2>
-    <div id="currentRule" class="muted small">確認中…</div>
+    <div id="currentRule" class="muted small"></div>
   </section>
 
   <section id="addSection">
@@ -39,26 +39,25 @@
     </label>
     <label class="choice row">
       <input type="radio" name="scope" value="path">
-      <span>このパス以下</span>
+      <span>このパス配下</span>
     </label>
     <input type="text" id="pathPrefix" class="hidden" aria-label="パスの接頭辞">
-    <div class="row between" style="margin-top:8px">
-      <span class="muted small">保存先はこのあとダイアログで選びます</span>
-      <button id="addBtn" class="primary">保存先を選んで登録</button>
+    <div class="row" style="margin-top:8px">
+      <button id="addBtn" class="primary">保存フォルダを選択して登録</button>
     </div>
     <div id="addMsg" class="small"></div>
   </section>
 
   <section>
-    <h2>最近の移動（表示名を変更できます）</h2>
+    <h2>最近の移動</h2>
     <div id="moveAnim" class="move-anim hidden" aria-hidden="true">
       <span class="chip"></span><span class="arrow"></span><span class="folder"></span>
     </div>
-    <div id="recent" class="small muted">まだありません</div>
+    <div id="recent" class="small muted">履歴なし</div>
   </section>
 
   <section class="row between">
-    <span><a href="#" id="openOptions">設定（ルール一覧）</a>　<a href="#" id="openHistory">履歴</a></span>
+    <span><a href="#" id="openOptions">設定</a>　<a href="#" id="openHistory">履歴</a></span>
     <span id="hostVersion" class="muted small"></span>
   </section>
 

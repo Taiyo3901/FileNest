@@ -1,27 +1,4 @@
-:root {
-  --bg: #ffffff;
-  --fg: #1f2933;
-  --muted: #667085;
-  --line: #d9dee5;
-  --accent: #2f6fed;
-  --accent-fg: #ffffff;
-  --danger: #c0392b;
-  --warn-bg: #fff4e5;
-  --ok: #1e8e3e;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1b1f24;
-    --fg: #e6e9ee;
-    --muted: #9aa4b2;
-    --line: #38404a;
-    --accent: #6c9bff;
-    --accent-fg: #101418;
-    --danger: #ff7b6e;
-    --warn-bg: #3a2f1c;
-    --ok: #5fd08a;
-  }
-}
+/* 共通部品。3つの画面（ポップアップ・設定・履歴）すべてで読み込む。画面固有の指定は各画面の css に書く。 */
 * { box-sizing: border-box; }
 body {
   margin: 0;
@@ -61,3 +38,8 @@ input[type="text"] {
 .row { display: flex; align-items: center; gap: 8px; }
 .row.between { justify-content: space-between; }
 .hidden { display: none !important; }
+a { color: var(--accent); }
+
+/* ページ全体のレイアウト（設定画面・履歴画面） */
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+main > h1, main > .row > h1 { margin-bottom: 12px; }

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "FileNest（仮）",
   "version": "0.1.0",
-  "description": "サイトやページごとに、ダウンロードしたファイルを決めたフォルダへ自動で振り分けます。",
+  "description": "サイトやページごとに、ダウンロードしたファイルを指定フォルダへ自動で移動します。",
   "permissions": [
     "downloads",
     "storage",
@@ -19,13 +19,13 @@
     "type": "module"
   },
   "action": {
-    "default_popup": "popup/popup.html",
+    "default_popup": "ui/popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png"
     }
   },
-  "options_page": "options/options.html",
+  "options_page": "ui/options/options.html",
   "content_scripts": [
     {
       "matches": [

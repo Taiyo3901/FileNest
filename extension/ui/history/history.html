@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>履歴</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="history.css">
+</head>
+<body>
+  <main>
+    <h1 id="product"></h1>
+    <input type="text" id="query" placeholder="表示名・ファイル名・URL・ページタイトルで検索（空白区切りで AND 検索）" autofocus>
+    <div id="count" class="muted small"></div>
+    <div id="list"></div>
+    <p id="empty" class="muted hidden">該当なし</p>
+  </main>
+  <script type="module" src="history.js"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 """エクスプローラーの右クリックメニューから呼ばれるコマンド。
 
     shellcmd.py rename      "<ファイル>"   表示名を変更
-    shellcmd.py open-source "<ファイル>"   ダウンロード元のページを開く
+    shellcmd.py open-source "<ファイル>"   ダウンロード元を表示
 """
 import os
 import sys
@@ -57,9 +57,9 @@ def _message(title, text, error=False):
 
 def cmd_rename(path):
     if not os.path.isfile(path):
-        return _message("表示名を変更", "ファイルが見つかりません。", error=True)
+        return _message("表示名を変更", "ファイルが存在しません。", error=True)
     if not pathguard.is_allowed(path, ALLOWED_FILE):
-        return _message("表示名を変更", "このファイルは、振り分けの保存先として許可されたフォルダにありません。", error=True)
+        return _message("表示名を変更", "このファイルは、許可されたフォルダ内にありません。", error=True)
     folder, name = os.path.split(path)
     current = desktop_ini.read_aliases(folder).get(name, name)
 
@@ -70,7 +70,7 @@ def cmd_rename(path):
     root.attributes("-topmost", True)
     new = simpledialog.askstring(
         "表示名を変更",
-        f"エクスプローラーでの表示名を入力してください。\n空にすると、元のファイル名の表示に戻ります。\n\n元のファイル名: {name}",
+        f"エクスプローラーの表示名を入力してください（空欄で別名を解除）。\n\nオリジナル名: {name}",
         initialvalue=current,
         parent=root,
     )
@@ -83,13 +83,13 @@ def cmd_rename(path):
         else:
             desktop_ini.remove_alias(folder, name)
     except (OSError, ValueError) as e:
-        _message("表示名を変更", f"変更できませんでした: {e}", error=True)
+        _message("表示名を変更", f"変更に失敗: {e}", error=True)
 
 
 def cmd_open_source(path):
     url = find_source_url(path, mover.MoveLog(MOVES_FILE))
     if not is_web_url(url):
-        return _message("ダウンロード元のページを開く", "このファイルのダウンロード元の記録が見つかりません。", error=True)
+        return _message("ダウンロード元を表示", "このファイルのダウンロード元の記録が存在しません。", error=True)
     webbrowser.open(url)
 
 

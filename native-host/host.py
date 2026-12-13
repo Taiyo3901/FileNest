@@ -42,7 +42,7 @@ class Context:
 def _require_str(payload, key):
     value = payload.get(key)
     if not isinstance(value, str) or not value:
-        raise HostError("BAD_REQUEST", f"{key} が指定されていません")
+        raise HostError("BAD_REQUEST", f"{key} が未指定です")
     return value
 
 
@@ -56,7 +56,7 @@ def handle_pick_folder(payload, ctx):
     import picker
     path = picker.pick_folder(payload.get("initialDir"))
     if not path:
-        raise HostError("CANCELLED", "フォルダの選択がキャンセルされました")
+        raise HostError("CANCELLED", "フォルダ選択がキャンセルされました")
     pathguard.add_allowed(ctx.allowed_file, path)
     return {"path": path}
 
@@ -76,9 +76,9 @@ def handle_move(payload, ctx):
     meta = _clean_meta(payload.get("meta"))
 
     if not pathguard.is_allowed(dest_dir, ctx.allowed_file):
-        raise HostError("DEST_NOT_ALLOWED", "この保存先は許可されていません。ルールのフォルダを選び直してください")
+        raise HostError("DEST_NOT_ALLOWED", "このフォルダは許可されていません。ルールのフォルダを再選択してください")
     if not os.path.isfile(src):
-        raise HostError("SRC_NOT_FOUND", "移動するファイルが見つかりません")
+        raise HostError("SRC_NOT_FOUND", "移動対象のファイルが存在しません")
 
     # 重複チェック: 同じ内容のファイルがあれば保存せず、ダウンロードしたほうを消す
     if options.get("dedupe"):
@@ -87,7 +87,7 @@ def handle_move(payload, ctx):
             try:
                 os.remove(src)
             except OSError as e:
-                raise HostError("MOVE_FAILED", f"重複したファイルを片付けられませんでした: {e}")
+                raise HostError("MOVE_FAILED", f"重複ファイルを削除できませんでした: {e}")
             return {"duplicate": True, "existing": existing}
 
     # 更新版: 同じ URL の旧版があり、中身が違うなら old\ へ退避する
@@ -114,7 +114,7 @@ def handle_move(payload, ctx):
                 shutil.move(archived["to"], archived["from"])
             except OSError:
                 logging.exception("旧版を戻せませんでした")
-        raise HostError("MOVE_FAILED", f"移動に失敗しました: {e}")
+        raise HostError("MOVE_FAILED", f"移動に失敗: {e}")
 
     result = {
         "dest": dest,
@@ -149,18 +149,18 @@ def handle_undo(payload, ctx):
     move_id = _require_str(payload, "moveId")
     record = ctx.move_log.get(move_id)
     if record is None:
-        raise HostError("UNDO_UNKNOWN", "この移動の記録が見つかりません")
+        raise HostError("UNDO_UNKNOWN", "この移動の記録が存在しません")
     if record["undone"]:
-        raise HostError("UNDO_DONE", "すでに元に戻しています")
+        raise HostError("UNDO_DONE", "取消済みです")
     dest = record["dest"]
     if not os.path.isfile(dest):
-        raise HostError("DEST_MISSING", "移動後のファイルが見つかりません（移動や削除をした可能性があります）")
+        raise HostError("DEST_MISSING", "移動後のファイルが存在しません（移動または削除された可能性があります）")
 
     original_dir = os.path.dirname(record["src"])
     try:
         restored = mover.move_file(dest, original_dir)
     except OSError as e:
-        raise HostError("MOVE_FAILED", f"元に戻せませんでした: {e}")
+        raise HostError("MOVE_FAILED", f"取消に失敗: {e}")
     try:
         desktop_ini.remove_alias(os.path.dirname(dest), os.path.basename(dest))
     except (OSError, ValueError) as e:
@@ -185,7 +185,7 @@ def handle_undo(payload, ctx):
 def handle_open_folder(payload, ctx):
     path = _require_str(payload, "path")
     if not os.path.exists(path):
-        raise HostError("NOT_FOUND", "開く場所が見つかりません")
+        raise HostError("NOT_FOUND", "表示対象のパスが存在しません")
     path = os.path.normpath(path)
     if os.path.isfile(path):
         subprocess.Popen(f'explorer /select,"{path}"')
@@ -198,9 +198,9 @@ def handle_set_alias(payload, ctx):
     path = _require_str(payload, "path")
     display_name = payload.get("displayName")
     if not pathguard.is_allowed(path, ctx.allowed_file):
-        raise HostError("DEST_NOT_ALLOWED", "許可されていない場所のファイルです")
+        raise HostError("DEST_NOT_ALLOWED", "許可されていないフォルダのファイルです")
     if not os.path.isfile(path):
-        raise HostError("NOT_FOUND", "ファイルが見つかりません")
+        raise HostError("NOT_FOUND", "ファイルが存在しません")
     folder, name = os.path.split(path)
     try:
         if isinstance(display_name, str) and display_name.strip():
@@ -208,7 +208,7 @@ def handle_set_alias(payload, ctx):
         else:
             desktop_ini.remove_alias(folder, name)
     except (OSError, ValueError) as e:
-        raise HostError("ALIAS_FAILED", f"表示名を変更できませんでした: {e}")
+        raise HostError("ALIAS_FAILED", f"表示名を変更できません: {e}")
     return {}
 
 
@@ -227,10 +227,10 @@ def handle(request, ctx):
     req_id = request.get("id") if isinstance(request, dict) else None
     try:
         if not isinstance(request, dict):
-            raise HostError("BAD_REQUEST", "要求の形式が正しくありません")
+            raise HostError("BAD_REQUEST", "要求の形式が不正です")
         handler = HANDLERS.get(request.get("type"))
         if handler is None:
-            raise HostError("UNKNOWN_TYPE", f"未対応の要求です: {request.get('type')}")
+            raise HostError("UNKNOWN_TYPE", f"未対応の要求: {request.get('type')}")
         payload = request.get("payload")
         data = handler(payload if isinstance(payload, dict) else {}, ctx)
         return {"id": req_id, "ok": True, "data": data}
@@ -239,7 +239,7 @@ def handle(request, ctx):
         return {"id": req_id, "ok": False, "error": {"code": e.code, "message": e.message}}
     except Exception as e:  # 想定外。ログに詳細を残す
         logging.exception("想定外のエラー")
-        return {"id": req_id, "ok": False, "error": {"code": "INTERNAL", "message": f"ホストで想定外のエラー: {e}"}}
+        return {"id": req_id, "ok": False, "error": {"code": "INTERNAL", "message": f"ホストで予期しないエラー: {e}"}}
 
 
 def main():

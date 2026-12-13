@@ -17,25 +17,25 @@ export function diagnose(rawMessage) {
   if (m.includes('not found')) {
     return new HostError(
       'HOST_NOT_FOUND',
-      'ホスト（Python）が登録されていません。',
-      'コマンドプロンプトで native-host フォルダへ移動し、「py -3 install.py 拡張機能ID」を実行してください。'
+      'ホスト（Python）が未登録です。',
+      'コマンドプロンプトで native-host フォルダへ移動後、「py -3 install.py 拡張機能ID」を実行してください。'
     );
   }
   if (m.includes('forbidden')) {
     return new HostError(
       'HOST_FORBIDDEN',
-      'このホストは別の拡張機能ID用に登録されています。',
-      'chrome://extensions で今の拡張機能IDを確認し、「py -3 install.py 拡張機能ID」をもう一度実行してください。'
+      'ホストは別の拡張機能ID向けに登録されています。',
+      'chrome://extensions で現在の拡張機能IDを確認し、「py -3 install.py 拡張機能ID」を再実行してください。'
     );
   }
   if (m.includes('exited') || m.includes('error when communicating')) {
     return new HostError(
       'HOST_EXITED',
       'ホストが起動直後に終了しました。',
-      'Python が入っているか確認し、native-host フォルダの host.log を見てください。'
+      'Python のインストールを確認し、native-host フォルダの host.log を参照してください。'
     );
   }
-  return new HostError('HOST_UNKNOWN', `ホストと通信できません（${rawMessage || '原因不明'}）。`, 'native-host フォルダの host.log を確認してください。');
+  return new HostError('HOST_UNKNOWN', `ホストと通信できません（${rawMessage || '原因不明'}）。`, 'native-host フォルダの host.log を参照してください。');
 }
 
 function sendOnce(message) {
@@ -48,8 +48,8 @@ function sendOnce(message) {
   });
 }
 
-// フォルダ選択ダイアログのように時間がかかる要求用。
-// ポートでつなぐと、待っている間 Service Worker が停止されない。
+// フォルダ選択ダイアログなど、処理が長い要求用。
+// ポート接続なら、待機中に Service Worker が停止しない。
 function sendLong(message) {
   return new Promise((resolve, reject) => {
     let port;
@@ -80,11 +80,11 @@ export async function callHost(type, payload = {}, { long = false } = {}) {
   const message = { id: crypto.randomUUID(), type, payload };
   const response = await (long ? sendLong(message) : sendOnce(message));
   if (!response || typeof response !== 'object') {
-    throw new HostError('HOST_UNKNOWN', 'ホストから応答がありませんでした。', 'native-host フォルダの host.log を確認してください。');
+    throw new HostError('HOST_UNKNOWN', 'ホストから応答がありません。', 'native-host フォルダの host.log を参照してください。');
   }
   if (!response.ok) {
     const e = response.error || {};
-    throw new HostError(e.code || 'HOST_UNKNOWN', e.message || 'ホストでエラーが起きました。');
+    throw new HostError(e.code || 'HOST_UNKNOWN', e.message || 'ホストでエラーが発生しました。');
   }
   return response.data;
 }

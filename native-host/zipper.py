@@ -29,10 +29,10 @@ def _safe_parts(name):
     """項目名を安全なパス部品に分ける。危ない名前なら ValueError。"""
     norm = name.replace("\\", "/")
     if norm.startswith("/") or (len(norm) > 1 and norm[1] == ":"):
-        raise ValueError(f"絶対パスの項目があります: {name}")
+        raise ValueError(f"絶対パスの項目を検出: {name}")
     parts = [p for p in norm.split("/") if p not in ("", ".")]
     if any(p == ".." for p in parts):
-        raise ValueError(f"親フォルダへ出る項目があります: {name}")
+        raise ValueError(f"親フォルダへ遡る項目を検出: {name}")
     return parts
 
 
@@ -42,11 +42,11 @@ def extract_zip(zip_path, parent_dir):
     with zipfile.ZipFile(zip_path) as z:
         infos = z.infolist()
         if len(infos) > MAX_FILES:
-            raise ValueError(f"項目が多すぎます（{len(infos)}件）")
+            raise ValueError(f"項目数が上限超過（{len(infos)}件）")
         if sum(i.file_size for i in infos) > MAX_TOTAL:
-            raise ValueError("展開後のサイズが大きすぎます")
+            raise ValueError("展開後のサイズが上限超過です")
         if any(i.flag_bits & 0x1 for i in infos):
-            raise ValueError("パスワード付きの ZIP は展開できません")
+            raise ValueError("パスワード付き ZIP は展開不可です")
 
         target = mover.unique_path(parent_dir, base)
         plan = []
@@ -56,7 +56,7 @@ def extract_zip(zip_path, parent_dir):
                 continue
             dest = os.path.join(target, *parts)
             if not pathguard.is_under(dest, target):
-                raise ValueError(f"展開先の外へ出る項目があります: {info.filename}")
+                raise ValueError(f"展開先の外部を指す項目を検出: {info.filename}")
             plan.append((info, dest))
 
         os.makedirs(target)
@@ -74,7 +74,7 @@ def extract_zip(zip_path, parent_dir):
                             break
                         written += len(block)
                         if written > MAX_TOTAL:
-                            raise ValueError("展開後のサイズが大きすぎます")
+                            raise ValueError("展開後のサイズが上限超過です")
                         d.write(block)
         except Exception:
             shutil.rmtree(target, ignore_errors=True)  # 途中までの展開結果を残さない

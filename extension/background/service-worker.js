@@ -2,9 +2,10 @@
 // Service Worker は止まったり再起動したりするので、
 //  - イベントの登録は必ずトップレベルで行い、
 //  - 途中の状態は chrome.storage.session に置く。
-import { buildDisplayName, basename } from './alias.js';
+import { buildDisplayName, basename } from '../shared/alias.js';
 import { callHost, HostError } from './host-client.js';
-import { findRule, normalizeHost, normalizePrefix, parseUrl } from './matcher.js';
+import { findRule, normalizeHost, normalizePrefix, parseUrl } from '../shared/matcher.js';
+import { STR } from '../shared/strings.js';
 import * as store from './store.js';
 
 const CLICK_WINDOW_MS = 10000; // クリックからダウンロード開始までを同じ操作とみなす時間
@@ -128,8 +129,7 @@ async function onCompleted(downloadId) {
   if (!item || item.exists === false || !item.filename) return;
   const file = { path: item.filename, fileUrl: item.finalUrl || item.url || '' };
 
-  // 右クリックの「お気に入りフォルダに保存」は、利用者が明示した操作なので、
-  // ルールや一時停止より優先して、選んだフォルダへ移す
+  // 右クリックメニューは利用者の明示操作なので、ルールや一時停止より優先する
   const fav = await store.getSession(`fav:${downloadId}`);
   if (fav) {
     await store.removeSession(`fav:${downloadId}`);
@@ -139,7 +139,7 @@ async function onCompleted(downloadId) {
 
   if (await store.isPaused()) return;
 
-  // Service Worker の再起動などで記録が無いときは referrer で代用する
+  // Service Worker の再起動などで記録がない場合は referrer で代用
   const source = info || { pageUrl: item.referrer || '', pageTitle: '', linkText: '', via: 'referrer' };
   const rule = findRule(await store.getRules(), source.pageUrl);
   if (rule) {
@@ -156,7 +156,7 @@ async function performMove({ file, destDir, source, via, ruleId = null, unzip = 
   const settings = await store.getSettings();
   const originalName = basename(file.path);
 
-  // 別名表示は任意（既定はオフ）。オフのときはファイル名の表示を一切変えない
+  // 別名表示は任意（既定はオフ）
   const wanted = settings.aliasEnabled
     ? buildDisplayName({ linkText: source.linkText, pageTitle: source.pageTitle, originalName })
     : originalName;
@@ -167,7 +167,7 @@ async function performMove({ file, destDir, source, via, ruleId = null, unzip = 
   if (settings.dedupeEnabled) options.dedupe = true;
   if (unzip) options.unzip = true;
   if (settings.versionEnabled && file.fileUrl) {
-    // 同じ URL から前に移動した記録があれば、その場所の旧版を退避する候補にする
+    // 同一 URL の移動履歴があれば、そのファイルを旧版の退避候補にする
     const moves = await store.getLocal('moves', []);
     const prev = [...moves].reverse().find((m) => !m.undone && m.fileUrl === file.fileUrl);
     if (prev) options.replaceOf = prev.dest;
@@ -239,9 +239,9 @@ async function maybeSuggest(downloadId, file, source) {
   chrome.notifications.create(`suggest:${downloadId}`, {
     type: 'basic',
     iconUrl: ICON,
-    title: '前回と同じフォルダへ移動しますか？',
+    title: STR.notify.suggestTitle,
     message: `${basename(file.path)}\n→ ${learned.destDir}`,
-    buttons: [{ title: '移動する' }, { title: 'このサイトのルールにする' }],
+    buttons: STR.notify.suggestButtons.map((title) => ({ title })),
     requireInteraction: true,
   });
 }
@@ -266,15 +266,15 @@ async function onSuggestButton(id, index) {
 
 function notifyMoved(res, shownName) {
   const lines = [`${shownName}`, `→ ${res.destDir}`];
-  if (res.archived) lines.push('旧版を old フォルダへ退避しました');
-  if (res.extractedTo) lines.push(`ZIP を展開しました: ${basename(res.extractedTo)}`);
-  if (res.unzipError) lines.push(`ZIP を展開できませんでした: ${res.unzipError}`);
+  if (res.archived) lines.push(STR.notify.archived);
+  if (res.extractedTo) lines.push(STR.notify.unzipped(basename(res.extractedTo)));
+  if (res.unzipError) lines.push(STR.notify.unzipFailed(res.unzipError));
   chrome.notifications.create(`move:${res.moveId}`, {
     type: 'basic',
     iconUrl: ICON,
-    title: 'ダウンロードを振り分けました',
+    title: STR.notify.movedTitle,
     message: lines.join('\n'),
-    buttons: [{ title: 'フォルダを開く' }, { title: '元に戻す' }],
+    buttons: STR.notify.movedButtons.map((title) => ({ title })),
     requireInteraction: true,
   });
 }
@@ -285,9 +285,9 @@ async function notifyDuplicate(name, existing) {
   chrome.notifications.create(id, {
     type: 'basic',
     iconUrl: ICON,
-    title: '同じ内容のファイルがあるため、保存しませんでした',
-    message: `${name}\n既にあるファイル: ${existing}`,
-    buttons: [{ title: '既にあるファイルを開く' }],
+    title: STR.notify.dupTitle,
+    message: STR.notify.dupMessage(name, existing),
+    buttons: STR.notify.dupButtons.map((title) => ({ title })),
     requireInteraction: true,
   });
 }
@@ -304,7 +304,7 @@ async function reportError(e) {
     hint: e.hint || '',
   };
   await store.setLocal('lastError', err);
-  notifySimple(`error:${err.ts}`, `${productName()}：振り分けに失敗しました`, `${err.message}${err.hint ? '\n' + err.hint : ''}`);
+  notifySimple(`error:${err.ts}`, STR.notify.errorTitle(productName()), `${err.message}${err.hint ? '\n' + err.hint : ''}`);
 }
 
 chrome.notifications.onButtonClicked.addListener(async (id, index) => {
@@ -341,9 +341,9 @@ async function undoMove(move) {
     await store.markUndone(move.moveId);
     chrome.notifications.clear(`move:${move.moveId}`);
     const lines = [res.restoredTo];
-    if (res.archivedRestored) lines.push('退避していた旧版も元の場所へ戻しました');
-    if (res.extractedLeft) lines.push(`展開したフォルダは残しています: ${res.extractedLeft}`);
-    notifySimple(`undo:${move.moveId}`, '元に戻しました', lines.join('\n'));
+    if (res.archivedRestored) lines.push(STR.notify.archivedRestored);
+    if (res.extractedLeft) lines.push(STR.notify.extractedLeft(res.extractedLeft));
+    notifySimple(`undo:${move.moveId}`, STR.notify.undoTitle, lines.join('\n'));
   } catch (e) {
     await reportError(e);
   }
@@ -354,14 +354,14 @@ async function undoMove(move) {
 async function rebuildMenus() {
   await chrome.contextMenus.removeAll();
   const favorites = await store.getFavorites();
-  chrome.contextMenus.create({ id: 'fav-root', title: 'お気に入りフォルダに保存', contexts: MENU_CONTEXTS });
+  chrome.contextMenus.create({ id: 'fav-root', title: STR.menu.root, contexts: MENU_CONTEXTS });
   for (const fav of favorites) {
     chrome.contextMenus.create({ id: `fav:${fav.id}`, parentId: 'fav-root', title: fav.name, contexts: MENU_CONTEXTS });
   }
   if (favorites.length) {
     chrome.contextMenus.create({ id: 'fav-sep', parentId: 'fav-root', type: 'separator', contexts: MENU_CONTEXTS });
   }
-  chrome.contextMenus.create({ id: 'fav-add', parentId: 'fav-root', title: 'お気に入りを追加…', contexts: MENU_CONTEXTS });
+  chrome.contextMenus.create({ id: 'fav-add', parentId: 'fav-root', title: STR.menu.add, contexts: MENU_CONTEXTS });
 }
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
@@ -385,7 +385,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       source: { pageUrl: tab?.url || '', pageTitle: tab?.title || '', linkText },
     });
   } catch (e) {
-    await reportError({ message: `ダウンロードを始められませんでした: ${e.message}` });
+    await reportError({ message: STR.notify.downloadFailed(e.message) });
   }
 });
 
@@ -400,18 +400,23 @@ async function addFavoriteWithPicker() {
     return { ok: true };
   } catch (e) {
     if (e instanceof HostError && e.code === 'CANCELLED') return { ok: false, cancelled: true };
-    return { ok: false, error: { code: e.code, message: e.message, hint: e.hint || '' } };
+    return failure(e);
   }
 }
 
 // ---------- ポップアップ／設定画面からの依頼 ----------
+
+/** 例外を、画面へ返す失敗応答に変換する。 */
+function failure(e) {
+  return { ok: false, error: { code: e.code, message: e.message, hint: e.hint || '' } };
+}
 
 async function checkHost() {
   try {
     const data = await callHost('ping');
     return { ok: true, version: data.version, python: data.python };
   } catch (e) {
-    return { ok: false, error: { code: e.code, message: e.message, hint: e.hint || '' } };
+    return failure(e);
   }
 }
 
@@ -430,7 +435,7 @@ async function upsertRule({ scope, host, pathPrefix, destDir }) {
       host: normHost,
       pathPrefix: prefix,
       destDir,
-      types: null, // 将来の「ファイル種別ルール」用に空けてある
+      types: null, // 将来のファイル種別ルール用の予約
       unzip: false,
       createdAt: Date.now(),
     };
@@ -446,16 +451,12 @@ async function addRuleWithPicker({ scope, host, pathPrefix }) {
   try {
     const picked = await callHost('pick_folder', {}, { long: true });
     const rule = await upsertRule({ scope, host, pathPrefix, destDir: picked.path });
-    notifySimple(`rule:${rule.id}`, 'ルールを登録しました', `${describeRule(rule)}\n→ ${rule.destDir}`);
+    notifySimple(`rule:${rule.id}`, STR.notify.ruleRegistered, `${STR.scope.label(rule)}\n→ ${rule.destDir}`);
     return { ok: true, rule };
   } catch (e) {
     if (e instanceof HostError && e.code === 'CANCELLED') return { ok: false, cancelled: true };
-    return { ok: false, error: { code: e.code, message: e.message, hint: e.hint || '' } };
+    return failure(e);
   }
-}
-
-function describeRule(rule) {
-  return rule.scope === 'path' ? `${rule.host}${rule.pathPrefix}` : `${rule.host}（サブドメイン含む）`;
 }
 
 async function renameAlias({ dest, displayName }) {
@@ -464,6 +465,6 @@ async function renameAlias({ dest, displayName }) {
     await store.updateAlias(dest, displayName);
     return { ok: true };
   } catch (e) {
-    return { ok: false, error: { code: e.code, message: e.message, hint: e.hint || '' } };
+    return failure(e);
   }
 }

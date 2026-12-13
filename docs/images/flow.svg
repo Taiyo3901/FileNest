@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" width="960" height="250" font-family="'Yu Gothic UI','Meiryo UI',sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker>
+  </defs>
+  <rect width="960" height="250" rx="16" fill="#f8fafc" stroke="#d9dee5"/>
+  <g font-size="15" text-anchor="middle">
+    <g>
+      <rect x="24" y="70" width="160" height="96" rx="12" fill="#dbeafe" stroke="#2f6fed"/>
+      <text x="104" y="104" font-weight="700" fill="#1e3a8a">1. ダウンロード</text>
+      <text x="104" y="130" fill="#334155" font-size="13">Chrome が通常どおり</text>
+      <text x="104" y="150" fill="#334155" font-size="13">ダウンロードフォルダへ保存</text>
+    </g>
+    <g>
+      <rect x="224" y="70" width="160" height="96" rx="12" fill="#dbeafe" stroke="#2f6fed"/>
+      <text x="304" y="104" font-weight="700" fill="#1e3a8a">2. 発信元を記録</text>
+      <text x="304" y="130" fill="#334155" font-size="13">ページ URL と</text>
+      <text x="304" y="150" fill="#334155" font-size="13">リンク文字を保存</text>
+    </g>
+    <g>
+      <rect x="424" y="70" width="160" height="96" rx="12" fill="#dbeafe" stroke="#2f6fed"/>
+      <text x="504" y="104" font-weight="700" fill="#1e3a8a">3. ルール判定</text>
+      <text x="504" y="130" fill="#334155" font-size="13">パス &gt; ドメインの順で</text>
+      <text x="504" y="150" fill="#334155" font-size="13">詳細な条件を優先</text>
+    </g>
+    <g>
+      <rect x="624" y="70" width="160" height="96" rx="12" fill="#fef3c7" stroke="#d97706"/>
+      <text x="704" y="104" font-weight="700" fill="#92400e">4. Python ホスト</text>
+      <text x="704" y="130" fill="#334155" font-size="13">Native Messaging で</text>
+      <text x="704" y="150" fill="#334155" font-size="13">安全に移動</text>
+    </g>
+    <g>
+      <rect x="824" y="70" width="116" height="96" rx="12" fill="#dcfce7" stroke="#1e8e3e"/>
+      <text x="882" y="104" font-weight="700" fill="#166534">5. 保存先</text>
+      <text x="882" y="130" fill="#334155" font-size="13">指定フォルダ</text>
+      <text x="882" y="150" fill="#334155" font-size="13">＋ 通知</text>
+    </g>
+  </g>
+  <g stroke="#64748b" stroke-width="2" marker-end="url(#a)">
+    <path d="M186 118H220"/><path d="M386 118H420"/><path d="M586 118H620"/><path d="M786 118H820"/>
+  </g>
+  <text x="480" y="208" text-anchor="middle" font-size="13" fill="#64748b">ホストは、フォルダ選択ダイアログで許可されたフォルダの配下にだけ移動します</text>
+</svg>

@@ -13,7 +13,7 @@ ROOT = r"Software\Classes\*\shell"
 ITEMS = [
     # (レジストリのキー名, メニューの表示, shellcmd.py に渡すコマンド)
     ("DlRouter.Rename", "表示名を変更", "rename"),
-    ("DlRouter.OpenSource", "ダウンロード元のページを開く", "open-source"),
+    ("DlRouter.OpenSource", "ダウンロード元を表示", "open-source"),
 ]
 
 

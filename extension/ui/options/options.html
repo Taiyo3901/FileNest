@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>設定</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <div class="row between">
+      <h1 id="product"></h1>
+      <a href="../history/history.html" target="_blank">履歴を表示</a>
+    </div>
+
+    <section>
+      <h2>ホストとの接続</h2>
+      <div class="row">
+        <button id="checkBtn">接続確認</button>
+        <span id="hostStatus" class="small"></span>
+      </div>
+      <div id="hostBanner" class="banner hidden"></div>
+      <p class="muted small">拡張機能ID: <span id="extId" class="mono"></span></p>
+    </section>
+
+    <section>
+      <h2>オプション機能</h2>
+      <label class="opt"><input type="checkbox" data-setting="suggestEnabled" data-default="true">
+        <span>ルール未登録のサイトで、前回の移動フォルダを提案する</span></label>
+      <label class="opt"><input type="checkbox" data-setting="dedupeEnabled">
+        <span>同一内容のファイルが既存の場合、ダウンロード分を削除する<br>
+        <span class="muted small">既存ファイルの場所を通知します</span></span></label>
+      <label class="opt"><input type="checkbox" data-setting="versionEnabled">
+        <span>同一 URL の再ダウンロードで内容が更新された場合、旧版を old フォルダへ退避する</span></label>
+      <label class="opt"><input type="checkbox" data-setting="aliasEnabled">
+        <span>ファイルの表示名をリンク文字などに変更する</span></label>
+    </section>
+
+    <section>
+      <h2>お気に入りフォルダ</h2>
+      <table id="favorites">
+        <thead><tr><th>名称</th><th>フォルダ</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="noFavorites" class="muted hidden">未登録</p>
+      <div class="row" style="margin-top:8px">
+        <button id="addFavBtn">フォルダを選択して追加</button>
+        <span id="favMsg" class="small muted"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>登録済みルール（詳細な条件を優先）</h2>
+      <table id="rules">
+        <thead><tr><th>対象</th><th>範囲</th><th>保存フォルダ</th><th>ZIP 自動展開</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="noRules" class="muted hidden">ルール未登録。ツールバーのアイコンから追加してください。</p>
+    </section>
+
+    <section>
+      <h2>設定のエクスポート・インポート</h2>
+      <div class="row">
+        <button id="exportBtn">エクスポート（JSON）</button>
+        <button id="importBtn">インポート</button>
+        <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+      </div>
+      <p class="muted small">対象: ルール、お気に入り、オプション設定、前回の移動フォルダ（履歴は対象外）。インポートすると既存の設定を置換します。</p>
+      <div id="ioMsg" class="small"></div>
+    </section>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 import os
 
 
-def pick_folder(initial_dir=None, title="保存先フォルダを選んでください"):
+def pick_folder(initial_dir=None, title="保存フォルダを選択してください"):
     """選ばれたフォルダのパスを返す。キャンセルされたら None。"""
     import tkinter as tk
     from tkinter import filedialog

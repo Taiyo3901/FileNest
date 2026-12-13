@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>画面プレビュー</title>
+<style>
+  body { font: 14px/1.6 "Yu Gothic UI", sans-serif; margin: 24px; color: #1f2933; }
+  h1 { font-size: 18px; }
+  .grid { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  iframe { border: 1px solid #ccd; border-radius: 6px; background: #fff; }
+  code { background: #eef; padding: 0 4px; }
+  li { margin: 2px 0; }
+</style>
+</head>
+<body>
+<h1>画面プレビュー（開発専用）</h1>
+<p>Chrome の拡張機能とホストなしで、画面を確認できます。ファイルを保存して再読み込みすると反映されます。</p>
+<ul>
+  <li><a href="/ui/popup/popup.html" target="_blank">ポップアップ</a> /
+      <a href="/ui/options/options.html" target="_blank">設定</a> /
+      <a href="/ui/history/history.html" target="_blank">履歴</a></li>
+  <li>状態の切り替え: <code>?reset</code> 初期データへ戻す / <code>?empty</code> データなし / <code>?host=error</code> ホスト未接続</li>
+</ul>
+<div class="grid">
+  <iframe src="/ui/popup/popup.html" width="360" height="620" title="ポップアップ"></iframe>
+  <iframe src="/ui/popup/popup.html?host=error&amp;empty&amp;reset" width="360" height="620" title="ポップアップ（ホスト未接続・データなし）"></iframe>
+</div>
+</body>
+</html>

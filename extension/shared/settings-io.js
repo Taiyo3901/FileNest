@@ -45,13 +45,13 @@ export function parseImport(text) {
   try {
     obj = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'JSON として読めません。書き出したファイルを選んでください。' };
+    return { ok: false, error: 'JSON として解析できません。エクスポートしたファイルを選択してください。' };
   }
   if (!obj || obj.format !== FORMAT) {
-    return { ok: false, error: 'このアプリが書き出した設定ファイルではありません。' };
+    return { ok: false, error: 'この拡張機能の設定ファイルではありません。' };
   }
   if (!Number.isInteger(obj.version) || obj.version > VERSION) {
-    return { ok: false, error: '新しい版で書き出された設定です。拡張機能を更新してください。' };
+    return { ok: false, error: '新しい版の設定ファイルです。拡張機能を更新してください。' };
   }
 
   const warnings = [];
@@ -59,13 +59,13 @@ export function parseImport(text) {
   for (const [i, r] of (Array.isArray(obj.rules) ? obj.rules : []).entries()) {
     const c = cleanRule(r);
     if (c) rules.push(c);
-    else warnings.push(`ルール ${i + 1} 件目は形式が正しくないため、取り込みませんでした`);
+    else warnings.push(`ルール ${i + 1} 件目は形式が不正のためスキップしました`);
   }
   const favorites = [];
   for (const [i, f] of (Array.isArray(obj.favorites) ? obj.favorites : []).entries()) {
     const c = cleanFavorite(f);
     if (c) favorites.push(c);
-    else warnings.push(`お気に入り ${i + 1} 件目は形式が正しくないため、取り込みませんでした`);
+    else warnings.push(`お気に入り ${i + 1} 件目は形式が不正のためスキップしました`);
   }
   const settings = {};
   for (const key of SETTING_KEYS) {
