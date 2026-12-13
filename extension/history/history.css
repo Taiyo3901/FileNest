@@ -1,0 +1,14 @@
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+h1 { margin-bottom: 10px; }
+#query { padding: 8px 10px; font-size: 14px; }
+#count { margin: 6px 0 10px; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+.card.undone { opacity: 0.55; }
+.card .title { font-weight: 600; }
+.card .meta { margin-top: 2px; }
+.card .meta a { color: var(--accent); }
+.card .name { display: flex; gap: 6px; margin-top: 8px; }
+.card .name input { flex: 1; }
+.card .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.tag { display: inline-block; font-size: 11px; padding: 0 6px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); margin-left: 6px; }
+mark { background: rgba(255, 200, 0, 0.35); color: inherit; }

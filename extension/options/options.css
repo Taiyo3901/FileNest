@@ -1,0 +1,9 @@
+main { max-width: 800px; margin: 0 auto; padding: 16px; }
+h1 { margin-bottom: 12px; }
+section { padding: 12px 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.opt { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; }
+.opt input { margin-top: 3px; }
+a { color: var(--accent); }

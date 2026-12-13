@@ -1,0 +1,7 @@
+# 実行時に生成されるファイル（利用者のパスや履歴が入る）
+native-host/allowed.json
+native-host/moves.json
+native-host/host-manifest.json
+native-host/*.log
+__pycache__/
+.pytest_cache/

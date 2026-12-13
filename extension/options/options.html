@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>設定</title>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <div class="row between">
+      <h1 id="product"></h1>
+      <a href="../history/history.html" target="_blank">履歴を開く</a>
+    </div>
+
+    <section>
+      <h2>ホストとの接続</h2>
+      <div class="row">
+        <button id="checkBtn">接続を確認</button>
+        <span id="hostStatus" class="small"></span>
+      </div>
+      <div id="hostBanner" class="banner hidden"></div>
+      <p class="muted small">拡張機能ID: <span id="extId" class="mono"></span></p>
+    </section>
+
+    <section>
+      <h2>オプション機能</h2>
+      <label class="opt"><input type="checkbox" data-setting="suggestEnabled" data-default="true">
+        <span>ルールが無いサイトで、前回の移動先を提案する<br>
+        <span class="muted small">通知のボタンで「移動する」か「このサイトのルールにする」を選べます</span></span></label>
+      <label class="opt"><input type="checkbox" data-setting="dedupeEnabled">
+        <span>同じ内容のファイルがあれば、保存しない<br>
+        <span class="muted small">保存先に同じ内容のファイルがあると、ダウンロードしたほうを削除し、既にあるファイルの場所を通知します</span></span></label>
+      <label class="opt"><input type="checkbox" data-setting="versionEnabled">
+        <span>同じ URL から再ダウンロードして中身が変わっていたら、旧版を old フォルダへ退避する<br>
+        <span class="muted small">新しい版が元の名前で置かれます。「元に戻す」で旧版も戻ります</span></span></label>
+      <label class="opt"><input type="checkbox" data-setting="aliasEnabled">
+        <span>ファイルの表示名を、リンクの文字などに変える<br>
+        <span class="muted small">ポップアップの同じ設定と連動しています</span></span></label>
+    </section>
+
+    <section>
+      <h2>お気に入りフォルダ（右クリックの「お気に入りフォルダに保存」に出ます）</h2>
+      <table id="favorites">
+        <thead><tr><th>名前</th><th>フォルダ</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="noFavorites" class="muted hidden">まだありません。</p>
+      <div class="row" style="margin-top:8px">
+        <button id="addFavBtn">フォルダを選んで追加</button>
+        <span id="favMsg" class="small muted"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>登録済みのルール（具体的なものが優先されます）</h2>
+      <table id="rules">
+        <thead><tr><th>対象</th><th>範囲</th><th>保存先</th><th>ZIPを自動展開</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="noRules" class="muted hidden">ルールはまだありません。サイトを開いて、ツールバーのアイコンから追加してください。</p>
+    </section>
+
+    <section>
+      <h2>設定のエクスポート・インポート</h2>
+      <div class="row">
+        <button id="exportBtn">設定を書き出す（JSON）</button>
+        <button id="importBtn">設定を読み込む</button>
+        <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+      </div>
+      <p class="muted small">書き出すもの: ルール、お気に入り、オプション機能の設定、前回の移動先の記録。履歴は含みません。
+        読み込むと、これらは置き換わります。別のパソコンから読み込んだときは、保存先のフォルダを選び直すまで移動できません。</p>
+      <div id="ioMsg" class="small"></div>
+    </section>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

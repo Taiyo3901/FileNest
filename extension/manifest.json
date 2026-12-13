@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "FileNest（仮）",
+  "version": "0.1.0",
+  "description": "サイトやページごとに、ダウンロードしたファイルを決めたフォルダへ自動で振り分けます。",
+  "permissions": [
+    "downloads",
+    "storage",
+    "notifications",
+    "nativeMessaging",
+    "tabs",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_page": "options/options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/capture-link.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAr+/xIha/569EN0/kC6+xu0LTzHqEs0IKqGynGgUnB2VYRXEiRL6zON+NFdwS1I5sksRF1xwBRTnx0BRyyxddnQJxcjrGOghaesbr7tek75kgs1qOLCv9fk1YuSOAbVzySArOQ2nCTEGcb6EssSnJ6VWGCQCWowm2ZZUbVfOJM5/4QnRrom8iCuF+w97N0B3CKmb08gTnIvugXJf9F+luqlIeLkFzjzFHdVJMZYLif64J3UpeGMz+5iQkUXd53aViLu+IuhSj5jQDcSdTIJiD+MS4FJYvmbZembUPEST49ft7edYO3AvOmt7R9fY+71rF+Ixz8uz+EHzllRYGap2ubwIDAQAB"
+}

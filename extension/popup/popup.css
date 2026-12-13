@@ -1,0 +1,47 @@
+body { width: 360px; }
+header { padding: 10px 12px; }
+.choice { padding: 2px 0; }
+#pathPrefix { margin: 4px 0 0 22px; width: calc(100% - 22px); }
+#addMsg { margin-top: 6px; }
+.recent-item { padding: 6px 0; border-top: 1px dashed var(--line); }
+.recent-item:first-child { border-top: none; }
+.recent-item .name { display: flex; gap: 6px; margin-top: 3px; }
+.recent-item .name input { flex: 1; }
+.recent-item.undone { opacity: 0.5; }
+a { color: var(--accent); }
+
+/* 振り分けアニメーション: 直前の移動があるときだけ、一度だけ再生する */
+.move-anim { position: relative; height: 34px; margin-bottom: 6px; overflow: hidden; }
+.move-anim .chip {
+  position: absolute; left: 8px; top: 8px; width: 16px; height: 20px;
+  background: var(--accent); border-radius: 2px 6px 2px 2px;
+}
+.move-anim .arrow {
+  position: absolute; left: 34px; right: 54px; top: 17px; height: 2px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 10px);
+}
+.move-anim .folder {
+  position: absolute; right: 12px; top: 8px; width: 34px; height: 22px;
+  background: var(--ok); border-radius: 2px 4px 4px 4px;
+}
+.move-anim .folder::before {
+  content: ''; position: absolute; left: 0; top: -5px; width: 14px; height: 6px;
+  background: var(--ok); border-radius: 3px 3px 0 0;
+}
+.move-anim.play .chip { animation: chip-move 0.9s ease-in forwards; }
+.move-anim.play .folder { animation: folder-pop 0.35s ease-out 0.75s; }
+.recent-item.fresh { animation: slide-in 0.45s ease-out 0.6s backwards, glow 1.6s ease-out 0.6s; }
+
+@keyframes chip-move {
+  0%   { transform: translateX(0) scale(1); opacity: 1; }
+  80%  { transform: translateX(262px) scale(0.7); opacity: 1; }
+  100% { transform: translateX(278px) scale(0.2); opacity: 0; }
+}
+@keyframes folder-pop { 50% { transform: scale(1.12); } }
+@keyframes slide-in { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes glow { 0% { background: rgba(47, 111, 237, 0.18); } 100% { background: transparent; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .move-anim { display: none; }
+  .recent-item.fresh { animation: none; }
+}
