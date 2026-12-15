@@ -22,6 +22,18 @@ export async function updateList(key, fn) {
   await chrome.storage.local.set({ [key]: fn(list) });
 }
 
+/**
+ * 移動履歴のうち、実体のファイルが削除済みのものを除く。取消済みの履歴は、実体が無いのが正常なので残す。
+ * ホストに接続できない場合は、すべて残す。
+ */
+export async function withoutDeleted(moves) {
+  const targets = moves.filter((m) => !m.undone).map((m) => m.dest);
+  if (!targets.length) return moves;
+  const res = await send('findMissing', { paths: targets });
+  const missing = new Set(res?.ok ? res.missing : []);
+  return moves.filter((m) => m.undone || !missing.has(m.dest));
+}
+
 /** 移動履歴の1件について、表示名を変更する（空欄なら別名を解除）。 */
 export async function renameAlias(move, rawName) {
   const name = sanitize(rawName);

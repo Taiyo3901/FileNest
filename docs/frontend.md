@@ -20,6 +20,7 @@ py -3 dev\serve.py
 | `?empty` | データなし（空の状態の確認） |
 | `?host=error` | ホスト未接続のエラー表示 |
 | `?page=https://…` | ポップアップが対象とするページの URL を変更 |
+| `?gone` | 最新の移動を、削除済みの扱いにする（非表示の確認） |
 
 通知、右クリックメニュー、フォルダ選択ダイアログは Service Worker とホストの機能なので、プレビューでは確認できません。実機で確認するときは、`chrome://extensions` で `extension` フォルダを読み込み、変更後は拡張機能を更新してください。
 
@@ -73,6 +74,7 @@ extension\
 | `renameAlias` | 表示名（別名）の変更 |
 | `openFolder` | エクスプローラーで表示 |
 | `undoMove` | 移動の取消 |
+| `findMissing` | 削除済みファイルのパスの確認（`withoutDeleted()` が使用） |
 
 新しい type を追加するときは、`background/service-worker.js` の `onMessage` と、`dev/mock-chrome.js` の `onMessage` の両方に追加してください。
 

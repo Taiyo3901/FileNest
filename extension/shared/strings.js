@@ -34,6 +34,7 @@ export const STR = {
     lastError: (message) => `直前の自動移動に失敗: ${message}`,
     notWebPage: 'http/https 以外のページはルール対象外です',
     noRule: '該当ルールなし',
+    noRecent: '履歴なし',
     registered: (destDir) => `登録完了 → ${destDir}`,
   },
 
@@ -51,7 +52,6 @@ export const STR = {
   history: {
     pageTitle: (product) => `${product} の履歴`,
     source: 'ダウンロード元',
-    openSource: 'ダウンロード元を表示',
     rename: '表示名を変更',
     savedAs: (name) => `（保存後: ${name}）`,
     fileUrl: (url) => `ファイルのURL: ${url}`,
@@ -67,8 +67,9 @@ export const STR = {
     archived: '旧版を old フォルダへ退避',
     unzipped: (name) => `ZIP を展開: ${name}`,
     unzipFailed: (reason) => `ZIP の展開に失敗: ${reason}`,
-    dupTitle: '同一内容のファイルが既存のため、保存を中止しました',
-    dupMessage: (name, existing) => `${name}\n既存ファイル: ${existing}`,
+    dupTitle: '同一内容のファイルが既存のため、ダウンロード分を削除しました',
+    dupMessage: (name, existing) => `削除: ${name}\n既存: ${existing}`,
+    dupNotifyFailed: (name, reason) => `${name} は重複のため削除しましたが、通知を表示できません: ${reason}`,
     dupButtons: ['既存ファイルを表示'],
     errorTitle: (product) => `${product}：自動移動に失敗しました`,
     undoTitle: '取消を実行しました',

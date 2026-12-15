@@ -90,6 +90,9 @@
       case 'openFolder':
         log('openFolder', msg.dest);
         return { ok: true };
+      case 'findMissing':
+        // ?gone を付けると、最新の移動が「削除済み」になる
+        return { ok: true, missing: params.has('gone') && state.moves.length ? [state.moves[state.moves.length - 1].dest] : [] };
       case 'undoMove':
         setState({ moves: state.moves.map((m) => (m.moveId === msg.moveId ? { ...m, undone: true } : m)) });
         return { ok: true };

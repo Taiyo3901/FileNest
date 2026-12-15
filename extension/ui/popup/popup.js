@@ -1,7 +1,7 @@
 // ポップアップ。構成: ホスト状態 / 一時停止 / 別名設定 / このページのルール / 最近の移動
 import { findRule, normalizeHost, normalizePrefix, parseUrl } from '../../shared/matcher.js';
 import { STR } from '../../shared/strings.js';
-import { getLocal, renameAlias, send, updateSetting } from '../lib/api.js';
+import { getLocal, renameAlias, send, updateSetting, withoutDeleted } from '../lib/api.js';
 import { $, el, showError } from '../lib/dom.js';
 
 let currentUrl = null; // 今開いているページ（http/https のときだけ）
@@ -107,8 +107,12 @@ let animationPlayed = false; // 再描画（取消など）のたびに繰り返
 
 async function renderRecent() {
   const moves = await getLocal('moves', []);
-  const recent = moves.slice(-5).reverse();
-  if (!recent.length) return;
+  // 削除済みを除いたうえで、新しい5件を表示する
+  const recent = (await withoutDeleted(moves.slice(-50))).slice(-5).reverse();
+  if (!recent.length) {
+    $('recent').replaceChildren(el('div', { className: 'muted small' }, STR.popup.noRecent));
+    return;
+  }
   $('recent').replaceChildren(...recent.map(recentItem));
 
   // 直前（60秒以内）の移動があれば、ファイルがフォルダへ入る動きを一度だけ見せる

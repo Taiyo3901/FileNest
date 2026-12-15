@@ -212,6 +212,19 @@ def handle_set_alias(payload, ctx):
     return {}
 
 
+MAX_EXISTS_PATHS = 2000
+
+
+def handle_exists(payload, ctx):
+    """許可フォルダ配下のパスについて、存在しないものを返す（許可外は確認せず、存在するものとして扱う）。"""
+    paths = payload.get("paths")
+    if not isinstance(paths, list) or len(paths) > MAX_EXISTS_PATHS or not all(isinstance(p, str) for p in paths):
+        raise HostError("BAD_REQUEST", "paths は文字列の配列で指定してください")
+    allowed = pathguard.load_allowed(ctx.allowed_file)
+    missing = [p for p in paths if any(pathguard.is_under(p, r) for r in allowed) and not os.path.exists(p)]
+    return {"missing": missing}
+
+
 HANDLERS = {
     "ping": handle_ping,
     "pick_folder": handle_pick_folder,
@@ -219,6 +232,7 @@ HANDLERS = {
     "undo": handle_undo,
     "open_folder": handle_open_folder,
     "set_alias": handle_set_alias,
+    "exists": handle_exists,
 }
 
 

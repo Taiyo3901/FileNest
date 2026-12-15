@@ -9,7 +9,7 @@ import { STR } from '../shared/strings.js';
 import * as store from './store.js';
 
 const CLICK_WINDOW_MS = 10000; // クリックからダウンロード開始までを同じ操作とみなす時間
-const ICON = 'icons/icon128.png';
+const ICON = chrome.runtime.getURL('icons/icon128.png'); // 通知の画像は Service Worker の場所が基準になるため、絶対 URL にする
 const MENU_CONTEXTS = ['link', 'image', 'video', 'audio'];
 const productName = () => chrome.runtime.getManifest().name;
 
@@ -91,6 +91,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return true;
     case 'openFolder':
       openFolder(msg.dest).then(() => sendResponse({ ok: true }));
+      return true;
+    case 'findMissing':
+      findMissing(msg.paths).then(sendResponse);
       return true;
     case 'undoMove':
       store.findMove(msg.moveId).then(async (move) => {
@@ -281,15 +284,32 @@ function notifyMoved(res, shownName) {
 
 async function notifyDuplicate(name, existing) {
   const id = `dup:${Date.now()}`;
-  await store.setSession(id, existing);
-  chrome.notifications.create(id, {
-    type: 'basic',
-    iconUrl: ICON,
-    title: STR.notify.dupTitle,
-    message: STR.notify.dupMessage(name, existing),
-    buttons: STR.notify.dupButtons.map((title) => ({ title })),
-    requireInteraction: true,
-  });
+  try {
+    await store.setSession(id, existing);
+    // create は失敗しても例外にならないので、コールバックで結果を確かめる
+    await new Promise((resolve, reject) => {
+      chrome.notifications.create(
+        id,
+        {
+          type: 'basic',
+          iconUrl: ICON,
+          title: STR.notify.dupTitle,
+          message: STR.notify.dupMessage(name, existing),
+          buttons: STR.notify.dupButtons.map((title) => ({ title })),
+          requireInteraction: true,
+        },
+        () => (chrome.runtime.lastError ? reject(new Error(chrome.runtime.lastError.message)) : resolve())
+      );
+    });
+  } catch (e) {
+    console.error('重複の通知を表示できません', e);
+    await store.setLocal('lastError', {
+      ts: Date.now(),
+      code: 'NOTIFY_FAILED',
+      message: STR.notify.dupNotifyFailed(name, e.message),
+      hint: '',
+    });
+  }
 }
 
 function notifySimple(id, title, message) {
@@ -409,6 +429,16 @@ async function addFavoriteWithPicker() {
 /** 例外を、画面へ返す失敗応答に変換する。 */
 function failure(e) {
   return { ok: false, error: { code: e.code, message: e.message, hint: e.hint || '' } };
+}
+
+/** 存在しないファイルのパスを返す。ホストに接続できないときは、何も隠さない。 */
+async function findMissing(paths) {
+  try {
+    const data = await callHost('exists', { paths });
+    return { ok: true, missing: data.missing };
+  } catch (e) {
+    return { ok: true, missing: [] };
+  }
 }
 
 async function checkHost() {

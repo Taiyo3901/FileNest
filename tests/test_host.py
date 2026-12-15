@@ -144,3 +144,22 @@ def test_フォルダ選択のキャンセル(env, monkeypatch):
     monkeypatch.setattr(picker, "pick_folder", lambda initial=None: None)
     res = host.handle(req("pick_folder", {}), env["ctx"])
     assert not res["ok"] and res["error"]["code"] == "CANCELLED"
+
+
+def test_存在確認は削除済みのパスだけ返す(env):
+    kept = make_file(env["dest"], "kept.txt")
+    gone = make_file(env["dest"], "gone.txt")
+    os.remove(gone)
+    res = host.handle(req("exists", {"paths": [kept, gone]}), env["ctx"])
+    assert res["ok"] and res["data"]["missing"] == [gone]
+
+
+def test_存在確認は許可外のパスを確認しない(env):
+    outside = str(env["tmp"] / "other" / "x.txt")  # 存在しないが、許可フォルダの外
+    res = host.handle(req("exists", {"paths": [outside]}), env["ctx"])
+    assert res["ok"] and res["data"]["missing"] == []
+
+
+def test_存在確認は不正な形式を拒否(env):
+    res = host.handle(req("exists", {"paths": "a.txt"}), env["ctx"])
+    assert not res["ok"] and res["error"]["code"] == "BAD_REQUEST"
