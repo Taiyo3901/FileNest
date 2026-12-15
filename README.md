@@ -1,57 +1,102 @@
-<p align="center">
-  <img src="docs/images/icon.png" width="96" alt="FileNest のアイコン">
-</p>
+<a id="top"></a>
 
-<h1 align="center">FileNest（仮称）</h1>
+<div align="center">
 
-<p align="center">
-  ダウンロードしたファイルを、サイトごとに自動で整理する Chrome 拡張機能<br>
-  Windows 10 / 11 専用
-</p>
+<img src="docs/images/banner.png" alt="FileNest" width="100%">
+
+<br>
+
+**ダウンロードしたファイルを、サイトごとに自動で整理する Chrome 拡張機能**
+
+<br>
+
+![Chrome](https://img.shields.io/badge/Chrome-Manifest_V3-4f8df5?style=flat-square&logo=googlechrome&logoColor=white&labelColor=0b1433)
+![Windows](https://img.shields.io/badge/Windows-10_%2F_11-4f8df5?style=flat-square&logo=windows&logoColor=white&labelColor=0b1433)
+![Python](https://img.shields.io/badge/Python-3-4f8df5?style=flat-square&logo=python&logoColor=white&labelColor=0b1433)
+![Tests](https://img.shields.io/badge/pytest-114_passed-7fd18b?style=flat-square&labelColor=0b1433)
+![Privacy](https://img.shields.io/badge/外部通信-なし-7fd18b?style=flat-square&labelColor=0b1433)
+
+<br>
+
+[概要](#overview) ・ [インストール](#install) ・ [クイックスタート](#quickstart) ・ [機能](#features) ・ [画面](#screens) ・ [トラブルシューティング](#trouble) ・ [セキュリティ](#security) ・ [開発者向け](#dev)
+
+</div>
+
+<br>
 
 <p align="center">
   <img src="docs/images/popup.png" width="300" alt="ポップアップ">
-  &nbsp;
+  &nbsp;&nbsp;
   <img src="docs/images/popup-error.png" width="300" alt="接続エラー時のポップアップ">
 </p>
 
-## 目次
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
 
-- [概要](#概要)
-- [動作の流れ](#動作の流れ)
-- [動作環境](#動作環境)
-- [インストール](#インストール)
-- [クイックスタート](#クイックスタート)
-- [機能一覧](#機能一覧)
-- [機能の詳細](#機能の詳細)
-- [画面](#画面)
-- [トラブルシューティング](#トラブルシューティング)
-- [アンインストール](#アンインストール)
-- [セキュリティ](#セキュリティ)
-- [技術情報](#技術情報)
-- [開発者向け](#開発者向け)
-- [検証状況と既知の制限](#検証状況と既知の制限)
+<a id="overview"></a>
 
-## 概要
+## <img src="docs/images/icons/box.svg" width="28" height="28" align="absmiddle" alt=""> 概要
 
 サイトやページごとに保存フォルダを登録すると、ダウンロードの完了後、ファイルが自動で指定フォルダへ移動します。
 
-- ページ単位の判定: ファイルの URL ではなく、ダウンロードを開始したページで判定します。CDN から配信されるファイルにも対応します。
-- 柔軟なルール: サイト全体（サブドメイン含む）と、パス配下の2種類があり、詳細な条件を優先します。
-- 取消が可能: 通知とポップアップの「取消」で、移動前の状態へ復元します。
-- 自動学習: ルール未登録のサイトでは、前回の移動フォルダを提案します。
-- 整理の補助機能: 重複チェック、旧版の退避、ZIP の自動展開、エクスプローラーの表示名（別名）に対応します。
-- 安全設計: 移動先はユーザーが選択したフォルダの配下に限定します。外部サーバーとの通信はありません。
+<table>
+<tr>
+<td align="center" valign="top" width="33%">
+<img src="docs/images/icons/folder-tile.svg" width="56" height="56" alt=""><br>
+<b>ページ単位で判定</b><br>
+<sub>ファイルの URL ではなく、<br>ダウンロードを始めたページで判定。<br>CDN 配信のファイルにも対応します。</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<img src="docs/images/icons/undo-tile.svg" width="56" height="56" alt=""><br>
+<b>取消が可能</b><br>
+<sub>通知とポップアップの「取消」で、<br>移動前の状態へ復元します。</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<img src="docs/images/icons/bulb-tile.svg" width="56" height="56" alt=""><br>
+<b>自動学習</b><br>
+<sub>ルール未登録のサイトでは、<br>前回の移動フォルダを提案します。</sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%">
+<img src="docs/images/icons/copy-tile.svg" width="56" height="56" alt=""><br>
+<b>重複・旧版の整理</b><br>
+<sub>重複チェックと、<br>更新版の検知による旧版の退避に対応。</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<img src="docs/images/icons/archive-tile.svg" width="56" height="56" alt=""><br>
+<b>ZIP の自動展開</b><br>
+<sub>ルール単位で、<br>移動後に同名フォルダへ展開します。</sub>
+</td>
+<td align="center" valign="top" width="33%">
+<img src="docs/images/icons/lock-tile.svg" width="56" height="56" alt=""><br>
+<b>安全設計</b><br>
+<sub>移動先は選択したフォルダの配下だけ。<br>外部サーバーとの通信はありません。</sub>
+</td>
+</tr>
+</table>
 
-名前は仮称です。変更は `extension\manifest.json` の `"name"` だけで済みます。画面の表示は、この値を参照しています。
+> [!TIP]
+> 名前は仮称です。変更は `extension\manifest.json` の `"name"` だけで済みます。画面の表示は、この値を参照しています。
 
-## 動作の流れ
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
+
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
+
+<a id="flow"></a>
+
+## <img src="docs/images/icons/flow.svg" width="28" height="28" align="absmiddle" alt=""> 動作の流れ
 
 ![動作の流れ](docs/images/flow.svg)
 
 Chrome の拡張機能は、既定のダウンロードフォルダの外へファイルを保存できません。そのため、完了後の移動を Python のホスト（Native Messaging）が担当します。
 
-## 動作環境
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
+
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
+
+<a id="env"></a>
+
+## <img src="docs/images/icons/check.svg" width="28" height="28" align="absmiddle" alt=""> 動作環境
 
 | 項目 | 要件 |
 |---|---|
@@ -61,30 +106,50 @@ Chrome の拡張機能は、既定のダウンロードフォルダの外へフ�
 | 外部パッケージ | 必須なし。`watchdog`（移動・改名の監視）と `pytest`（テスト）は任意 |
 | 権限 | 管理者権限は不要。レジストリは `HKCU` のみ使用 |
 
-## インストール
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
 
-コマンドはすべてコマンドプロンプトで実行します。
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
 
-1. Python を確認します。バージョンが表示されれば OK です。
+<a id="install"></a>
+
+## <img src="docs/images/icons/download.svg" width="28" height="28" align="absmiddle" alt=""> インストール
+
+> [!NOTE]
+> コマンドはすべてコマンドプロンプトで実行します。<br>
+> `py` が認識されない場合は、Python の公式インストーラーで「py launcher」を有効にして再インストールするか、`py -3` を `python` に読み替えてください。
+
+1. このリポジトリを取得します。ZIP の場合は、展開後に `extension` と `native-host` が並ぶフォルダ（`FileNest-main` など）を開いてください。展開の仕方によっては、同名のフォルダが二重になります。
+   ```
+   git clone https://github.com/Taiyo3901/FileNest.git
+   cd FileNest
+   ```
+   ZIP の場合は、エクスプローラーでそのフォルダを開き、アドレス欄に `cmd` と入力して Enter を押すと、コマンドプロンプトが同じ場所で開きます。
+2. Python を確認します。バージョンが表示されれば OK です。
    ```
    py -3 --version
    ```
-2. ホストを Chrome に登録します。`native-host` フォルダで実行してください。
+3. ホストを Chrome に登録します。`native-host` フォルダで実行してください。
    ```
    cd native-host
    py -3 install.py
    ```
    拡張機能 ID は `manifest.json` の `key` で固定しています（`ghcaceikenjeogcidkgflppkafjeobec`）。フォルダの場所を変更しても、ID は変わりません。
-3. 拡張機能を読み込みます。
+4. 拡張機能を読み込みます。
    1. Chrome で `chrome://extensions` を表示します。
    2. 右上の「デベロッパー モード」をオンにします。
    3. 「パッケージ化されていない拡張機能を読み込む」をクリックし、`extension` フォルダを選択します。
-   4. 表示された ID が、手順2の ID と一致することを確認します。
-4. ツールバーのパズルのアイコンから拡張機能を固定し、ポップアップを表示します。上部に警告がなく、下部に「ホスト v0.2.0（Python 3.x）」と表示されれば、接続は成功です。
+   4. 表示された ID が、手順3の ID と一致することを確認します。
+5. ツールバーのパズルのアイコンから拡張機能を固定し、ポップアップを表示します。上部に警告がなく、下部に「ホスト v0.2.0（Python 3.x）」と表示されれば、接続は成功です。
 
 更新時は、`chrome://extensions` で拡張機能の更新ボタンをクリックします。権限の追加を伴う更新では、確認画面が表示されます。
 
-## クイックスタート
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
+
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
+
+<a id="quickstart"></a>
+
+## <img src="docs/images/icons/zap.svg" width="28" height="28" align="absmiddle" alt=""> クイックスタート
 
 1. ダウンロードリンクのあるページを表示し、ツールバーのアイコンをクリックします。
 2. 「サイト全体」を選択し、「保存フォルダを選択して登録」をクリックします。
@@ -93,7 +158,13 @@ Chrome の拡張機能は、既定のダウンロードフォルダの外へフ�
 
 通知の「フォルダを表示」と「取消」は、画面右下の Windows 通知に並びます。見落とした場合は、ポップアップの「最近の移動」にある同名のボタンを使用してください。
 
-## 機能一覧
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
+
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
+
+<a id="features"></a>
+
+## <img src="docs/images/icons/list.svg" width="28" height="28" align="absmiddle" alt=""> 機能一覧
 
 | 機能 | 既定 | 概要 |
 |---|---|---|
@@ -112,7 +183,13 @@ Chrome の拡張機能は、既定のダウンロードフォルダの外へフ�
 | 移動・改名の監視 | OFF | 改名・移動後も、別名を新しい場所へ引き継ぎ（`watcher.py`） |
 | エクスプローラーの右クリックメニュー | OFF | 「表示名を変更」「ダウンロード元を表示」を追加 |
 
-## 機能の詳細
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
+
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
+
+<a id="details"></a>
+
+## <img src="docs/images/icons/layers.svg" width="28" height="28" align="absmiddle" alt=""> 機能の詳細
 
 ### ルールと優先順位
 
@@ -226,7 +303,13 @@ py -3 shell_menu.py install
 
 直前 60 秒以内に移動があると、ポップアップの表示時に、ファイルがフォルダへ入るアニメーションを1回だけ再生します。OS の「視覚効果を減らす」が ON の場合は、再生しません。
 
-## 画面
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
+
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
+
+<a id="screens"></a>
+
+## <img src="docs/images/icons/image.svg" width="28" height="28" align="absmiddle" alt=""> 画面
 
 ### 設定画面
 
@@ -240,7 +323,13 @@ py -3 shell_menu.py install
 
 ![履歴画面](docs/images/history.png)
 
-## トラブルシューティング
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
+
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
+
+<a id="trouble"></a>
+
+## <img src="docs/images/icons/wrench.svg" width="28" height="28" align="absmiddle" alt=""> トラブルシューティング
 
 警告には、原因と対処が表示されます。ホストのログは `native-host\host.log` に出力されます。
 
@@ -254,7 +343,33 @@ py -3 shell_menu.py install
 | フォルダ選択ダイアログが見えない | 他のウィンドウの背面にある | タスクバーを確認 |
 | 移動されない | 一時停止中、またはルール未一致 | バッジの「OFF」とルールを確認 |
 
-## アンインストール
+<details>
+<summary><b>「py が見つからない」「native-host が存在しない」と表示される</b></summary>
+
+<br>
+
+- コマンドプロンプトが、`native-host` の親フォルダで開いていない可能性があります。`dir` を実行して、`native-host` が一覧にあるか確認してください。
+- ZIP を展開したフォルダが二重になっていないか確認してください（例: `FileNest-main\FileNest-main`）。
+- `py` が認識されない場合は、`python install.py` を試してください。
+
+</details>
+
+<details>
+<summary><b>拡張機能のカードに「ホスト未接続」と出る</b></summary>
+
+<br>
+
+`py -3 install.py` を実行したあと、`chrome://extensions` で拡張機能を更新してください。ID が一致しない場合は、表の「別の拡張機能 ID 向け」の対処を実行します。
+
+</details>
+
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
+
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
+
+<a id="uninstall"></a>
+
+## <img src="docs/images/icons/trash.svg" width="28" height="28" align="absmiddle" alt=""> アンインストール
 
 コマンドプロンプトで、`native-host` フォルダから次を実行し、`chrome://extensions` で拡張機能を削除します。
 
@@ -266,7 +381,13 @@ py -3 shell_menu.py uninstall
 
 保存済みのファイルと、`desktop.ini` の別名は残ります。
 
-## セキュリティ
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
+
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
+
+<a id="security"></a>
+
+## <img src="docs/images/icons/lock.svg" width="28" height="28" align="absmiddle" alt=""> セキュリティ
 
 | 対策 | 内容 |
 |---|---|
@@ -289,7 +410,13 @@ py -3 shell_menu.py uninstall
 | `contextMenus` | 「お気に入りフォルダに保存」メニュー |
 | `<all_urls>` | リンク文字の取得（content script） |
 
-## 技術情報
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
+
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
+
+<a id="tech"></a>
+
+## <img src="docs/images/icons/code.svg" width="28" height="28" align="absmiddle" alt=""> 技術情報
 
 ### Native Messaging
 
@@ -327,7 +454,13 @@ py -3 shell_menu.py uninstall
 - `desktop.ini` は UTF-16 LE（BOM 付き）で書き込み、ファイルに hidden + system 属性、フォルダに read-only 属性を設定します。他のセクションは保持します。
 - Windows は別フォルダへの移動を「削除 + 作成」として通知します。そのため、監視は削除された別名を 5 秒間保持し、同名の作成に再適用します。
 
-## 開発者向け
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
+
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
+
+<a id="dev"></a>
+
+## <img src="docs/images/icons/terminal.svg" width="28" height="28" align="absmiddle" alt=""> 開発者向け
 
 ```
 extension\            Chrome 拡張機能（Manifest V3）
@@ -362,7 +495,13 @@ py -3 dev\serve.py
 
 http://localhost:8765/ を表示してください。画面の編集方法と、文言・配色の変更箇所は、[docs/frontend.md](docs/frontend.md) を参照してください。
 
-## 検証状況と既知の制限
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
+
+<p align="center"><img src="docs/images/divider.svg" width="640" alt=""></p>
+
+<a id="status"></a>
+
+## <img src="docs/images/icons/check.svg" width="28" height="28" align="absmiddle" alt=""> 検証状況と既知の制限
 
 ### 検証状況
 
@@ -385,3 +524,5 @@ http://localhost:8765/ を表示してください。画面の編集方法と、
 ### ライセンス
 
 未設定です。公開前に決定してください。
+
+<p align="right"><sub><a href="#top">↑ 先頭へ</a></sub></p>
