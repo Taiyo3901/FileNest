@@ -1,6 +1,14 @@
-section { padding: 12px 0; }
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { color: var(--muted); font-weight: 600; font-size: 12px; }
-.opt { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; }
-.opt input { margin-top: 3px; }
+main { max-width: 900px; }
+main > .page-heading { margin-bottom: 13px; }
+section h2 { display: block; padding-left: 10px; border-left: 3px solid var(--accent); }
+section > .row { flex-wrap: wrap; }
+#hostBanner { margin: 10px 0; }
+#hostStatus { font-weight: 650; }
+#extId { display: inline-block; margin-top: 3px; }
+@media (max-width: 640px) { main { padding: 20px 14px 36px; } section { overflow-x: auto; } }
+
+.display-preferences { padding-top: 8px; padding-bottom: 8px; }
+.display-preferences h2 { margin-bottom: 4px; }
+.help-toggle { align-items: center; }
+.help-toggle input { margin-top: 0; }
+#hostStatus { min-width: 0; }

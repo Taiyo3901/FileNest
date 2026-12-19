@@ -24,7 +24,7 @@ async function refreshHost() {
   }
 }
 
-// ---------- 設定のスイッチ（一時停止・別名表示） ----------
+// ---------- 設定のスイッチ（一時停止） ----------
 
 async function initSwitches() {
   const settings = await getLocal('settings', {});
@@ -37,8 +37,6 @@ async function initSwitches() {
     showPause(e.target.checked);
   });
 
-  $('aliasEnabled').checked = !!settings.aliasEnabled; // 既定はオフ
-  $('aliasEnabled').addEventListener('change', (e) => updateSetting('aliasEnabled', e.target.checked));
 }
 
 // ---------- ルール ----------
@@ -166,10 +164,6 @@ $('product').textContent = product;
 $('openOptions').addEventListener('click', (e) => {
   e.preventDefault();
   chrome.runtime.openOptionsPage();
-});
-$('openHistory').addEventListener('click', (e) => {
-  e.preventDefault();
-  chrome.tabs.create({ url: chrome.runtime.getURL('ui/history/history.html') });
 });
 initSwitches();
 initRules();

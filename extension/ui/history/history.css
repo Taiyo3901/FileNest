@@ -1,12 +1,6 @@
-#query { padding: 8px 10px; font-size: 14px; }
-#count { margin: 6px 0 10px; }
-.card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
-.card.undone { opacity: 0.55; }
-.card .title { font-weight: 600; }
-.card .meta { margin-top: 2px; }
-.card .meta a { color: var(--accent); }
-.card .name { display: flex; gap: 6px; margin-top: 8px; }
-.card .name input { flex: 1; }
-.card .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-.tag { display: inline-block; font-size: 11px; padding: 0 6px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); margin-left: 6px; }
-mark { background: rgba(255, 200, 0, 0.35); color: inherit; }
+main { max-width: 900px; }
+#query { min-height: 42px; padding: 9px 12px; font-size: 14px; background: var(--surface); }
+#count { margin: 12px 1px 8px; color: var(--muted); font-weight: 650; }
+.card .title { color: var(--fg); }
+.card .actions button { min-height: 31px; }
+@media (max-width: 600px) { main { padding: 20px 14px 36px; } .card .name { flex-wrap: wrap; } }

@@ -28,7 +28,28 @@ async function initSettings() {
   for (const box of document.querySelectorAll('[data-setting]')) {
     const key = box.dataset.setting;
     box.checked = key in settings ? !!settings[key] : box.dataset.default === 'true';
-    box.onchange = () => updateSetting(key, box.checked);
+    box.onchange = async () => {
+      await updateSetting(key, box.checked);
+      if (key === 'helpEnabled') applyHelpVisibility(box.checked);
+    };
+  }
+  applyHelpVisibility('helpEnabled' in settings ? !!settings.helpEnabled : true);
+}
+
+function applyHelpVisibility(enabled) {
+  document.body.classList.toggle('help-disabled', !enabled);
+}
+
+function addHelpIndicators() {
+  for (const target of document.querySelectorAll('[data-help]')) {
+    const tip = document.createElement('span');
+    tip.className = 'info-tip';
+    tip.setAttribute('role', 'img');
+    tip.setAttribute('aria-label', target.dataset.help);
+    tip.setAttribute('tabindex', '0');
+    tip.dataset.tooltip = target.dataset.help;
+    tip.textContent = 'i';
+    target.append(tip);
   }
 }
 
@@ -132,6 +153,7 @@ document.title = STR.options.pageTitle(chrome.runtime.getManifest().name);
 $('product').textContent = document.title;
 $('extId').textContent = chrome.runtime.id;
 $('checkBtn').addEventListener('click', checkHost);
+addHelpIndicators();
 initSettings();
 renderRules();
 renderFavorites();

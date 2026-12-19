@@ -1,45 +1,72 @@
-/* 共通部品。3つの画面（ポップアップ・設定・履歴）すべてで読み込む。画面固有の指定は各画面の css に書く。 */
 * { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font: 13px/1.5 "Yu Gothic UI", "Meiryo UI", system-ui, sans-serif;
-}
-h1 { font-size: 15px; margin: 0; }
-h2 { font-size: 12px; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
-section { padding: 10px 12px; border-top: 1px solid var(--line); }
-button {
-  font: inherit;
-  padding: 5px 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--fg);
-  cursor: pointer;
-}
-button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-button:disabled { opacity: 0.5; cursor: default; }
-input[type="text"] {
-  font: inherit;
-  width: 100%;
-  padding: 4px 6px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--fg);
-}
+html { min-width: 320px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.55 "Yu Gothic UI", "Meiryo UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1 { margin: 0; font-size: 21px; line-height: 1.3; letter-spacing: -.025em; font-weight: 750; }
+h2 { margin: 0 0 12px; color: var(--fg); font-size: 14px; font-weight: 700; }
+p { margin: 8px 0; }
+section { padding: 18px 0; margin: 0; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+section:last-of-type { border-bottom: 0; }
+button { min-height: 35px; padding: 7px 13px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+button:hover:not(:disabled) { background: var(--surface-soft); border-color: var(--accent); }
+button.primary { color: var(--accent-fg); background: var(--accent); border-color: var(--accent); }
+button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+button:disabled { opacity: .48; cursor: not-allowed; }
+input[type="text"], input[type="search"], input[type="file"] { width: 100%; min-width: 0; min-height: 37px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--fg); font: inherit; outline: none; }
+input[type="text"]:focus, input[type="search"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+input[type="checkbox"], input[type="radio"] { width: 16px; height: 16px; flex: 0 0 auto; accent-color: var(--accent); }
+label { cursor: pointer; }
 .muted { color: var(--muted); }
-.small { font-size: 11px; }
-.mono { font-family: Consolas, monospace; word-break: break-all; }
-.banner { padding: 8px 12px; background: var(--warn-bg); border-top: 1px solid var(--line); }
+.small { font-size: 12px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+.banner { margin: 8px 0; padding: 10px 12px; color: var(--warn-fg); background: var(--warn-bg); border-left: 3px solid var(--warn-fg); }
 .banner b { color: var(--danger); }
 .ok { color: var(--ok); }
-.row { display: flex; align-items: center; gap: 8px; }
+.row { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .row.between { justify-content: space-between; }
 .hidden { display: none !important; }
-a { color: var(--accent); }
+a { color: var(--accent); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+main { width: min(100%, 900px); margin: 0 auto; padding: 30px 26px 52px; }
+.page-heading { display: flex; align-items: center; min-height: 38px; margin-bottom: 16px; }
+.page-tabs { display: flex; gap: 5px; align-items: stretch; border-bottom: 1px solid var(--line); margin: 0 0 8px; }
+.page-tab { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 92px; padding: 11px 18px 12px; color: var(--muted); font-size: 14px; font-weight: 650; text-decoration: none; border-bottom: 3px solid transparent; }
+.page-tab:hover { color: var(--fg); text-decoration: none; background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.page-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.opt { display: flex; gap: 11px; align-items: flex-start; padding: 9px 0; margin: 0; border: 0; border-radius: 0; background: transparent; line-height: 1.5; }
+.opt input { margin: 3px 0 0; }
+.opt span { flex: 1; }
+.opt .muted { display: inline-block; margin-top: 3px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 10px 11px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; overflow-wrap: anywhere; }
+th { color: var(--muted); font-size: 11px; font-weight: 700; background: var(--surface-soft); white-space: nowrap; }
+tbody tr:hover { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+td button { min-height: 30px; padding: 4px 9px; font-size: 12px; }
+#favorites, #rules { table-layout: auto; }
+#noFavorites, #noRules { padding: 12px 0; color: var(--muted); }
+#addFavBtn, #checkBtn, #exportBtn, #importBtn { min-height: 37px; }
+#hostStatus, #ioMsg, #favMsg { font-weight: 600; }
+#extId { display: inline-block; margin-top: 3px; }
+.card { padding: 13px 2px; margin: 0; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; transition: background .15s ease; }
+.card:hover { background: color-mix(in srgb, var(--accent) 3%, transparent); transform: none; }
+.card.undone { opacity: .62; background: transparent; }
+.card .title { font-size: 14px; font-weight: 750; overflow-wrap: anywhere; }
+.card .meta { margin-top: 5px; line-height: 1.5; overflow-wrap: anywhere; }
+.card .meta a { font-weight: 600; }
+.card .name { display: flex; gap: 7px; margin-top: 9px; align-items: center; }
+.card .name input { flex: 1; }
+.card .actions { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
+.card .actions button { min-height: 32px; }
+.tag { display: inline-block; vertical-align: 1px; padding: 2px 7px; margin-left: 6px; color: var(--muted); background: var(--surface-soft); border-radius: 3px; font-size: 10px; font-weight: 650; }
+mark { padding: 0 1px; color: #332500; background: #ffdf80; }
+#empty { padding: 28px 10px; text-align: center; color: var(--muted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+@media (max-width: 640px) { main { padding: 20px 14px 36px; } section { padding: 15px 0; overflow-x: auto; } table { min-width: 520px; } .page-tab { min-width: 80px; padding-inline: 13px; } }
 
-/* ページ全体のレイアウト（設定画面・履歴画面） */
-main { max-width: 860px; margin: 0 auto; padding: 16px; }
-main > h1, main > .row > h1 { margin-bottom: 12px; }
+/* Inline explanations */
+.info-tip { position: relative; display: inline-grid; place-items: center; width: 17px; height: 17px; flex: 0 0 17px; margin-left: 7px; border: 1px solid var(--muted); border-radius: 50%; color: var(--muted); font: 700 11px/1 system-ui, sans-serif; cursor: help; vertical-align: 1px; }
+.info-tip::after { content: attr(data-tooltip); position: absolute; z-index: 20; left: 50%; bottom: calc(100% + 9px); width: min(260px, 72vw); padding: 9px 11px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--fg); box-shadow: 0 5px 18px rgba(20,32,50,.14); font-family: inherit; font-size: 12px; line-height: 1.55; font-weight: 400; text-align: left; white-space: normal; opacity: 0; visibility: hidden; transform: translate(-50%, 4px); transition: opacity .12s ease, transform .12s ease, visibility .12s; pointer-events: none; }
+.info-tip:hover::after, .info-tip:focus-visible::after { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.help-disabled .info-tip { display: none !important; }
+.opt .info-tip { margin-left: 2px; margin-top: 1px; }
+@media (max-width: 520px) { .info-tip::after { left: auto; right: -8px; transform: translate(0,4px); } .info-tip:hover::after, .info-tip:focus-visible::after { transform: translate(0,0); } }
+.opt .info-tip { flex: 0 0 17px; }
