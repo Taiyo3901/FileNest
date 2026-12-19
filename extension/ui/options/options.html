@@ -11,17 +11,19 @@
   <main>
     <div class="page-heading">
       <h1 id="product"></h1>
+      <div class="display-preferences" aria-label="表示設定">
+        <span class="display-label">表示設定</span>
+        <label class="switch-toggle" title="各項目の解説を表示する">
+          <span class="switch-text">解説</span>
+          <input type="checkbox" data-setting="helpEnabled" data-default="true" aria-label="各項目の解説を表示する">
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+      </div>
     </div>
     <nav class="page-tabs" aria-label="FileNestメニュー">
       <a class="page-tab active" href="options.html" aria-current="page">設定</a>
       <a class="page-tab" href="../history/history.html">履歴</a>
     </nav>
-
-    <section class="display-preferences">
-      <h2>表示設定</h2>
-      <label class="opt help-toggle"><input type="checkbox" data-setting="helpEnabled" data-default="true">
-        <span>各項目の解説を表示する</span></label>
-    </section>
 
     <section>
       <h2 data-help="FileNestのファイル整理を実行する補助プログラムとの接続状態を確認します。">ホストとの接続</h2>
