@@ -36,8 +36,36 @@ def _safe_parts(name):
     return parts
 
 
+JUNK_TOP = "__MACOSX"  # macOS が付ける作業用のフォルダ（中身のフォルダの判定と展開から除く）
+
+
+def _single_top_folder(entries):
+    """全項目が1つのフォルダの中に収まっていれば、そのフォルダ名を返す。そうでなければ None。
+
+    entries は [(info, parts)]。ZIP のルートにファイルが直接あれば、フォルダとは言えないので None。
+    """
+    tops = set()
+    has_inside = False
+    for info, parts in entries:
+        if parts[0] == JUNK_TOP:
+            continue
+        tops.add(parts[0])
+        if len(parts) > 1:
+            has_inside = True
+        elif not (info.is_dir() or info.filename.endswith("/")):
+            return None  # ルート直下のファイル
+        if len(tops) > 1:
+            return None
+    return tops.pop() if tops and has_inside else None
+
+
 def extract_zip(zip_path, parent_dir):
-    """zip_path と同じ名前のフォルダを parent_dir に作って展開し、そのパスを返す。"""
+    """ZIP を parent_dir に展開し、展開先のパスを返す。
+
+    ZIP の中身が1つのフォルダだけなら、そのフォルダをそのまま parent_dir に置く
+    （同名の入れ子ができ、フォルダを2回開くことになるのを避ける）。
+    それ以外は、ZIP と同じ名前のフォルダを作って、その中に展開する。
+    """
     base = os.path.splitext(os.path.basename(zip_path))[0] or "zip"
     with zipfile.ZipFile(zip_path) as z:
         infos = z.infolist()
@@ -48,12 +76,20 @@ def extract_zip(zip_path, parent_dir):
         if any(i.flag_bits & 0x1 for i in infos):
             raise ValueError("パスワード付き ZIP は展開不可です")
 
-        target = mover.unique_path(parent_dir, base)
-        plan = []
+        entries = []
         for info in infos:
             parts = _safe_parts(fix_name(info))
-            if not parts:
-                continue
+            if parts:
+                entries.append((info, parts))
+
+        top = _single_top_folder(entries)
+        target = mover.unique_path(parent_dir, top or base)
+        plan = []
+        for info, parts in entries:
+            if top:
+                if parts[0] == JUNK_TOP:
+                    continue
+                parts = parts[1:]  # 先頭のフォルダは target そのもの
             dest = os.path.join(target, *parts)
             if not pathguard.is_under(dest, target):
                 raise ValueError(f"展開先の外部を指す項目を検出: {info.filename}")

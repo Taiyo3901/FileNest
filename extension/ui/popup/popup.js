@@ -1,7 +1,7 @@
 // ポップアップ。構成: ホスト状態 / 一時停止 / 別名設定 / このページのルール / 最近の移動
 import { findRule, normalizeHost, normalizePrefix, parseUrl } from '../../shared/matcher.js';
 import { STR } from '../../shared/strings.js';
-import { getLocal, renameAlias, send, updateSetting, withoutDeleted } from '../lib/api.js';
+import { getLocal, renameAlias, send, updateList, updateSetting, withoutDeleted } from '../lib/api.js';
 import { $, el, showError } from '../lib/dom.js';
 
 let currentUrl = null; // 今開いているページ（http/https のときだけ）
@@ -24,7 +24,7 @@ async function refreshHost() {
   }
 }
 
-// ---------- 設定のスイッチ（一時停止・別名表示） ----------
+// ---------- 設定のスイッチ（一時停止） ----------
 
 async function initSwitches() {
   const settings = await getLocal('settings', {});
@@ -37,8 +37,6 @@ async function initSwitches() {
     showPause(e.target.checked);
   });
 
-  $('aliasEnabled').checked = !!settings.aliasEnabled; // 既定はオフ
-  $('aliasEnabled').addEventListener('change', (e) => updateSetting('aliasEnabled', e.target.checked));
 }
 
 // ---------- ルール ----------
@@ -49,8 +47,9 @@ async function initRules() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const url = tab && parseUrl(tab.url);
   if (!url) {
-    $('currentRule').textContent = STR.popup.notWebPage;
-    $('addSection').classList.add('hidden');
+    $('notWebPage').textContent = STR.popup.notWebPage;
+    $('notWebPage').classList.remove('hidden');
+    $('addForm').classList.add('hidden');
     return;
   }
   currentUrl = url;
@@ -59,20 +58,28 @@ async function initRules() {
   const dir = url.pathname.endsWith('/') ? url.pathname : url.pathname.replace(/[^/]*$/, '');
   $('pathPrefix').value = decodeURI(dir || '/');
 
-  showCurrentRule();
+  refreshRemoveButton();
   for (const radio of document.querySelectorAll('input[name="scope"]')) {
     radio.addEventListener('change', () => $('pathPrefix').classList.toggle('hidden', selectedScope() !== 'path'));
   }
   $('addBtn').addEventListener('click', addRule);
+  $('removeBtn').addEventListener('click', removeRule);
 }
 
-async function showCurrentRule() {
+// このページに適用されるルールがあるときだけ、削除ボタンを表示する
+async function refreshRemoveButton() {
   const rule = findRule(await getLocal('rules', []), currentUrl.href);
-  $('currentRule').replaceChildren(
-    ...(rule
-      ? [el('div', {}, STR.scope.label(rule)), el('div', { className: 'mono' }, '→ ' + rule.destDir)]
-      : [STR.popup.noRule])
-  );
+  $('removeBtn').classList.toggle('hidden', !rule);
+}
+
+async function removeRule() {
+  const rule = findRule(await getLocal('rules', []), currentUrl.href);
+  if (!rule) return refreshRemoveButton();
+  if (!confirm(STR.popup.confirmRemoveRule(STR.scope.label(rule), rule.destDir))) return;
+  await updateList('rules', (list) => list.filter((r) => r.id !== rule.id));
+  $('addMsg').className = 'small ok';
+  $('addMsg').textContent = STR.popup.ruleRemoved;
+  refreshRemoveButton();
 }
 
 async function addRule() {
@@ -91,7 +98,7 @@ async function addRule() {
   if (res.ok) {
     msg.className = 'small ok';
     msg.textContent = STR.popup.registered(res.rule.destDir);
-    showCurrentRule();
+    refreshRemoveButton();
   } else if (res.cancelled) {
     msg.className = 'small muted';
     msg.textContent = STR.common.cancelled;
@@ -103,8 +110,6 @@ async function addRule() {
 
 // ---------- 最近の移動 ----------
 
-let animationPlayed = false; // 再描画（取消など）のたびに繰り返さない
-
 async function renderRecent() {
   const moves = await getLocal('moves', []);
   // 削除済みを除いたうえで、新しい5件を表示する
@@ -114,22 +119,26 @@ async function renderRecent() {
     return;
   }
   $('recent').replaceChildren(...recent.map(recentItem));
-
-  // 直前（60秒以内）の移動があれば、ファイルがフォルダへ入る動きを一度だけ見せる
-  const newest = recent[0];
-  if (!newest.undone && Date.now() - newest.ts < 60 * 1000 && !animationPlayed) {
-    animationPlayed = true;
-    $('moveAnim').classList.remove('hidden');
-    $('recent').firstElementChild?.classList.add('fresh');
-    // 次の描画で play を付け、アニメーションを確実に始める
-    requestAnimationFrame(() => $('moveAnim').classList.add('play'));
-  }
 }
 
+const fileExtension = (name) => (name.includes('.') ? name.split('.').pop().slice(0, 4).toUpperCase() : '');
+
+function sourceHost(move) {
+  const url = parseUrl(move.pageUrl);
+  return url ? normalizeHost(url.hostname) : STR.popup.sourceUnknown;
+}
+
+const timeLabel = (ts) => new Date(ts).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+
+// Chrome のダウンロード履歴のように、ファイルのアイコン、名前、取得元、操作を並べる
 function recentItem(move) {
-  const input = el('input', { type: 'text', value: move.displayName || move.finalName });
+  const shownName = move.displayName || move.finalName;
+
+  // 名前の変更は、「名前を変更」を押したときだけ入力欄を表示する
+  const input = el('input', { type: 'text', value: shownName });
   const save = el('button', {}, STR.common.save);
   const note = el('div', { className: 'muted small' });
+  const editor = el('div', { className: 'name hidden' }, input, save);
   save.addEventListener('click', async () => {
     save.disabled = true;
     const res = await renameAlias(move, input.value);
@@ -138,23 +147,36 @@ function recentItem(move) {
     if (res.ok) input.value = res.displayName || move.finalName;
   });
 
-  const open = el('button', {}, STR.common.openFolder);
-  const undo = el('button', {}, STR.common.undo);
-  open.addEventListener('click', () => send('openFolder', { dest: move.dest }));
-  undo.addEventListener('click', async () => {
-    undo.disabled = true;
-    await send('undoMove', { moveId: move.moveId });
-    renderRecent();
-  });
+  const link = (label, onClick) => {
+    const b = el('button', { className: 'link' }, label);
+    b.addEventListener('click', () => onClick(b));
+    return b;
+  };
+  const actions = el(
+    'div',
+    { className: 'actions' },
+    link(STR.popup.rename, () => editor.classList.toggle('hidden')),
+    link(STR.common.openFolder, () => send('openFolder', { dest: move.dest })),
+    link(STR.common.undo, async (b) => {
+      b.disabled = true;
+      await send('undoMove', { moveId: move.moveId });
+      renderRecent();
+    })
+  );
 
   return el(
     'div',
     { className: 'recent-item' + (move.undone ? ' undone' : '') },
-    el('div', { className: 'muted' }, STR.common.originalName(move.finalName)),
-    el('div', { className: 'mono' }, move.destDir),
-    ...(move.undone
-      ? [el('div', {}, `（${STR.common.undone}）`)]
-      : [el('div', { className: 'name' }, input, save), note, el('div', { className: 'row actions' }, open, undo)])
+    el('div', { className: 'file-icon' }, fileExtension(move.finalName)),
+    el(
+      'div',
+      { className: 'body' },
+      el('div', { className: 'title' }, shownName),
+      ...(shownName !== move.finalName ? [el('div', { className: 'muted small' }, STR.common.originalName(move.finalName))] : []),
+      el('div', { className: 'muted small' }, `${sourceHost(move)} ・ ${timeLabel(move.ts)}`),
+      el('div', { className: 'muted small mono' }, move.destDir),
+      ...(move.undone ? [el('div', { className: 'small' }, STR.common.undone)] : [actions, editor, note])
+    )
   );
 }
 
@@ -166,10 +188,6 @@ $('product').textContent = product;
 $('openOptions').addEventListener('click', (e) => {
   e.preventDefault();
   chrome.runtime.openOptionsPage();
-});
-$('openHistory').addEventListener('click', (e) => {
-  e.preventDefault();
-  chrome.tabs.create({ url: chrome.runtime.getURL('ui/history/history.html') });
 });
 initSwitches();
 initRules();

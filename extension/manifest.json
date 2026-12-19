@@ -5,6 +5,7 @@
   "description": "サイトやページごとに、ダウンロードしたファイルを指定フォルダへ自動で移動します。",
   "permissions": [
     "downloads",
+    "downloads.ui",
     "storage",
     "notifications",
     "nativeMessaging",
@@ -21,8 +22,9 @@
   "action": {
     "default_popup": "ui/popup/popup.html",
     "default_icon": {
-      "16": "icons/icon16.png",
-      "48": "icons/icon48.png"
+      "16": "icons/toolbar16.png",
+      "32": "icons/toolbar32.png",
+      "48": "icons/toolbar48.png"
     }
   },
   "options_page": "ui/options/options.html",

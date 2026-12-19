@@ -7,7 +7,7 @@ import { normalizeHost, normalizePrefix } from './matcher.js';
 export const FORMAT = 'dl-router-settings';
 export const VERSION = 1;
 // 設定のうち、書き出し・読み込みの対象にするキー（真偽値のみ）
-export const SETTING_KEYS = ['aliasEnabled', 'suggestEnabled', 'dedupeEnabled', 'versionEnabled'];
+export const SETTING_KEYS = ['aliasEnabled', 'suggestEnabled', 'dedupeEnabled', 'versionEnabled', 'hideDownloadUi'];
 
 export function buildExport({ rules = [], favorites = [], settings = {}, learned = {} }) {
   const picked = {};

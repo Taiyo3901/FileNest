@@ -23,6 +23,44 @@ def test_zipと同じ名前のフォルダに展開される(tmp_path):
     assert (tmp_path / "pack" / "dir" / "b.txt").read_text() == "B"
 
 
+def test_中身が1つのフォルダならそのフォルダをそのまま置く(tmp_path):
+    z = make_zip(tmp_path / "pack.zip", {"proj/a.txt": "A", "proj/sub/b.txt": "B"})
+    target = zipper.extract_zip(z, str(tmp_path))
+    assert target == str(tmp_path / "proj")
+    assert (tmp_path / "proj" / "a.txt").read_text() == "A"
+    assert (tmp_path / "proj" / "sub" / "b.txt").read_text() == "B"
+    assert not (tmp_path / "pack").exists()
+
+
+def test_フォルダが複数ならzip名のフォルダに入れる(tmp_path):
+    z = make_zip(tmp_path / "pack.zip", {"one/a.txt": "A", "two/b.txt": "B"})
+    assert zipper.extract_zip(z, str(tmp_path)) == str(tmp_path / "pack")
+    assert (tmp_path / "pack" / "one" / "a.txt").exists()
+
+
+def test_ルートにファイルがあればフォルダ1つでもzip名のフォルダに入れる(tmp_path):
+    z = make_zip(tmp_path / "pack.zip", {"readme.txt": "R", "proj/a.txt": "A"})
+    assert zipper.extract_zip(z, str(tmp_path)) == str(tmp_path / "pack")
+
+
+def test_1つのフォルダと同名のフォルダがあれば連番になる(tmp_path):
+    (tmp_path / "proj").mkdir()
+    z = make_zip(tmp_path / "pack.zip", {"proj/a.txt": "A"})
+    assert zipper.extract_zip(z, str(tmp_path)) == str(tmp_path / "proj (1)")
+    assert (tmp_path / "proj (1)" / "a.txt").exists()
+
+
+def test_MACOSXの作業用フォルダは無視してフォルダをそのまま置く(tmp_path):
+    z = make_zip(tmp_path / "pack.zip", {"proj/a.txt": "A", "__MACOSX/proj/._a.txt": "x"})
+    assert zipper.extract_zip(z, str(tmp_path)) == str(tmp_path / "proj")
+    assert not (tmp_path / "__MACOSX").exists()
+
+
+def test_中身が空のフォルダ1つだけのzipはzip名のフォルダに入れる(tmp_path):
+    z = make_zip(tmp_path / "pack.zip", {"empty/": ""})
+    assert zipper.extract_zip(z, str(tmp_path)) == str(tmp_path / "pack")
+
+
 def test_同名フォルダがあれば連番になる(tmp_path):
     (tmp_path / "pack").mkdir()
     z = make_zip(tmp_path / "pack.zip", {"a.txt": "A"})

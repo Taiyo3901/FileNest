@@ -65,7 +65,9 @@
 <script>
   const tpl = document.getElementById('icon');
   const sheet = document.getElementById('sheet');
-  const solo = parseInt(location.hash.slice(1), 10);
+  // #<サイズ>: アイコン（角丸の背景つき）。#t<サイズ>: ツールバー用（背景なしで、巣を余白なく大きく表示）
+  const bare = location.hash.startsWith('#t');
+  const solo = parseInt(location.hash.slice(bare ? 2 : 1), 10);
   const sizes = solo ? [solo] : [256, 128, 48, 16];
   if (solo) document.body.classList.add('solo');
   for (const size of sizes) {
@@ -73,6 +75,14 @@
     const svg = tpl.content.firstElementChild.cloneNode(true);
     svg.setAttribute('width', size);
     svg.setAttribute('height', size);
+    if (bare) {
+      svg.querySelector('rect[rx]').remove();
+      svg.setAttribute('viewBox', '2 6 124 124');
+      const file = svg.querySelector('path[fill="#fff"]');
+      file.setAttribute('stroke', '#2556d9');
+      file.setAttribute('stroke-width', '3');
+      file.setAttribute('stroke-linejoin', 'round');
+    }
     fig.append(svg, Object.assign(document.createElement('figcaption'), { textContent: size + ' px' }));
     sheet.append(fig);
   }

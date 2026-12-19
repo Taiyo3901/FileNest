@@ -1,5 +1,5 @@
 // 設定画面。構成: ホスト接続 / オプション機能 / お気に入りフォルダ / ルール / エクスポート・インポート
-import { buildExport, parseImport } from '../../shared/settings-io.js';
+import { buildExport, parseImport, SETTING_KEYS } from '../../shared/settings-io.js';
 import { STR } from '../../shared/strings.js';
 import { getLocal, send, updateList, updateSetting } from '../lib/api.js';
 import { $, el, showError } from '../lib/dom.js';
@@ -28,9 +28,40 @@ async function initSettings() {
   for (const box of document.querySelectorAll('[data-setting]')) {
     const key = box.dataset.setting;
     box.checked = key in settings ? !!settings[key] : box.dataset.default === 'true';
-    box.onchange = () => updateSetting(key, box.checked);
+    box.onchange = async () => {
+      await updateSetting(key, box.checked);
+      if (key === 'helpEnabled') applyHelpVisibility(box.checked);
+    };
+  }
+  applyHelpVisibility('helpEnabled' in settings ? !!settings.helpEnabled : true);
+}
+
+function applyHelpVisibility(enabled) {
+  document.body.classList.toggle('help-disabled', !enabled);
+}
+
+function addHelpIndicators() {
+  for (const target of document.querySelectorAll('[data-help]')) {
+    const tip = document.createElement('span');
+    tip.className = 'info-tip';
+    tip.setAttribute('role', 'img');
+    tip.setAttribute('aria-label', target.dataset.help);
+    tip.setAttribute('tabindex', '0');
+    tip.dataset.tooltip = target.dataset.help;
+    tip.textContent = 'i';
+    target.append(tip);
   }
 }
+
+$('resetBtn').addEventListener('click', async () => {
+  if (!confirm(STR.options.confirmReset)) return;
+  // 既定値を持つオプション（SETTING_KEYS）だけを消す（未設定は既定値として扱われる）。一時停止の状態は変えない
+  const settings = await getLocal('settings', {});
+  for (const key of SETTING_KEYS) delete settings[key];
+  await chrome.storage.local.set({ settings });
+  await initSettings();
+  $('resetMsg').textContent = STR.options.resetDone;
+});
 
 // ---------- お気に入りフォルダ ----------
 
@@ -132,6 +163,7 @@ document.title = STR.options.pageTitle(chrome.runtime.getManifest().name);
 $('product').textContent = document.title;
 $('extId').textContent = chrome.runtime.id;
 $('checkBtn').addEventListener('click', checkHost);
+addHelpIndicators();
 initSettings();
 renderRules();
 renderFavorites();

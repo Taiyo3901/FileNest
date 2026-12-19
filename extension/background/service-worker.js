@@ -6,6 +6,7 @@ import { buildDisplayName, basename } from '../shared/alias.js';
 import { callHost, HostError } from './host-client.js';
 import { findRule, normalizeHost, normalizePrefix, parseUrl } from '../shared/matcher.js';
 import { STR } from '../shared/strings.js';
+import { playMoveAnimation, watchDownloadProgress } from './icon-animation.js';
 import * as store from './store.js';
 
 const CLICK_WINDOW_MS = 10000; // クリックからダウンロード開始までを同じ操作とみなす時間
@@ -21,17 +22,38 @@ async function refreshBadge() {
   await chrome.action.setBadgeBackgroundColor({ color: '#c0392b' });
 }
 
+// ---------- Chrome 標準のダウンロード表示（バブル、ツールバーのアイコンの動き） ----------
+
+/** 設定に合わせて、標準の表示を隠す・戻す。永続するか不明なので、Service Worker の起動のたびに適用する。 */
+async function applyDownloadUi() {
+  const settings = await store.getSettings();
+  try {
+    await chrome.downloads.setUiOptions({ enabled: !settings.hideDownloadUi });
+  } catch (e) {
+    // 他の拡張機能が隠している間は、表示を戻す指定がエラーになる
+    console.warn('ダウンロード表示の設定を変更できません', e);
+  }
+}
+
+applyDownloadUi();
+watchDownloadProgress(); // Service Worker の再起動時に、進行中のダウンロードがあれば表示を再開する
+
 chrome.runtime.onInstalled.addListener(() => {
   refreshBadge();
   rebuildMenus();
+  applyDownloadUi();
 });
 chrome.runtime.onStartup.addListener(() => {
   refreshBadge();
   rebuildMenus();
+  applyDownloadUi();
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
-  if (changes.settings) refreshBadge();
+  if (changes.settings) {
+    refreshBadge();
+    applyDownloadUi();
+  }
   if (changes.favorites) rebuildMenus();
 });
 
@@ -107,6 +129,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 });
 
 chrome.downloads.onCreated.addListener(async (item) => {
+  watchDownloadProgress();
   const info = await resolveSource(item);
   await store.setSession(`dl:${item.id}`, info);
 });
@@ -223,6 +246,7 @@ async function performMove({ file, destDir, source, via, ruleId = null, unzip = 
     if (pageUrl) await store.setLearned(normalizeHost(pageUrl.hostname), destDir);
 
     notifyMoved(res, displayName || res.finalName);
+    playMoveAnimation();
   } catch (e) {
     await reportError(e);
   }

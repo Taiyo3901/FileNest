@@ -1,47 +1,32 @@
-body { width: 360px; }
-header { padding: 10px 12px; }
-.choice { padding: 2px 0; }
-#pathPrefix { margin: 4px 0 0 22px; width: calc(100% - 22px); }
-#addMsg { margin-top: 6px; }
-.recent-item { padding: 6px 0; border-top: 1px dashed var(--line); }
-.recent-item:first-child { border-top: none; }
-.recent-item .name { display: flex; gap: 6px; margin-top: 3px; }
+body { width: 390px; max-height: 620px; overflow-y: auto; background: var(--bg); }
+header { position: sticky; top: 0; z-index: 2; padding: 14px 17px; background: var(--surface); border-bottom: 1px solid var(--line); }
+header h1 { display: flex; align-items: center; gap: 8px; font-size: 18px; }
+header label { gap: 7px; color: var(--muted); font-size: 12px; font-weight: 700; }
+header input { width: 17px; height: 17px; accent-color: var(--ok); }
+body > section { margin: 0 15px; padding: 13px 2px; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+body > section:last-child { margin-bottom: 8px; border-bottom: 0; }
+body > section > .row { flex-wrap: wrap; }
+.choice { padding: 8px 4px; margin: 4px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+.choice:has(input:checked) { color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.choice span { font-size: 12px; }
+#pageUrl { margin: 0 0 9px; padding: 5px 0; color: var(--muted); overflow-wrap: anywhere; }
+#pathPrefix { margin: 5px 0 0 24px; width: calc(100% - 24px); }
+#addBtn { flex: 1; min-height: 40px; }
+#removeBtn { min-height: 40px; }
+#addMsg { margin-top: 8px; }
+/* 最近の移動: Chrome のダウンロード履歴に似せた行 */
+.recent-item { display: flex; gap: 11px; padding: 11px 0; border-top: 1px solid var(--line); }
+.recent-item:first-child { border-top: 0; }
+.recent-item .body { flex: 1; min-width: 0; }
+.recent-item .title { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.recent-item .actions { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 5px; }
+.recent-item .name { display: flex; gap: 6px; margin-top: 7px; }
 .recent-item .name input { flex: 1; }
-.recent-item .actions { margin-top: 4px; }
-.recent-item.undone { opacity: 0.5; }
+.recent-item.undone { opacity: .58; }
+.recent-item.undone .title { text-decoration: line-through; }
 
-/* 移動アニメーション: 直前の移動があるときだけ、一度だけ再生する */
-.move-anim { position: relative; height: 34px; margin-bottom: 6px; overflow: hidden; }
-.move-anim .chip {
-  position: absolute; left: 8px; top: 8px; width: 16px; height: 20px;
-  background: var(--accent); border-radius: 2px 6px 2px 2px;
-}
-.move-anim .arrow {
-  position: absolute; left: 34px; right: 54px; top: 17px; height: 2px;
-  background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 10px);
-}
-.move-anim .folder {
-  position: absolute; right: 12px; top: 8px; width: 34px; height: 22px;
-  background: var(--ok); border-radius: 2px 4px 4px 4px;
-}
-.move-anim .folder::before {
-  content: ''; position: absolute; left: 0; top: -5px; width: 14px; height: 6px;
-  background: var(--ok); border-radius: 3px 3px 0 0;
-}
-.move-anim.play .chip { animation: chip-move 0.9s ease-in forwards; }
-.move-anim.play .folder { animation: folder-pop 0.35s ease-out 0.75s; }
-.recent-item.fresh { animation: slide-in 0.45s ease-out 0.6s backwards, glow 1.6s ease-out 0.6s; }
-
-@keyframes chip-move {
-  0%   { transform: translateX(0) scale(1); opacity: 1; }
-  80%  { transform: translateX(262px) scale(0.7); opacity: 1; }
-  100% { transform: translateX(278px) scale(0.2); opacity: 0; }
-}
-@keyframes folder-pop { 50% { transform: scale(1.12); } }
-@keyframes slide-in { from { opacity: 0; transform: translateY(-8px); } }
-@keyframes glow { 0% { background: rgba(47, 111, 237, 0.18); } 100% { background: transparent; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .move-anim { display: none; }
-  .recent-item.fresh { animation: none; }
-}
+/* ファイルのアイコン（折り返しの付いた書類。拡張子を載せる） */
+.file-icon { position: relative; flex: none; width: 30px; height: 38px; margin-top: 2px; border-radius: 3px 10px 3px 3px; background: var(--accent); color: var(--accent-fg); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; font-size: 8px; font-weight: 800; letter-spacing: .3px; overflow: hidden; }
+.file-icon::before { content: ''; position: absolute; top: 0; right: 0; width: 9px; height: 9px; background: rgba(255, 255, 255, .55); border-bottom-left-radius: 3px; }
+body > section:last-child { background: transparent; padding: 9px 2px 12px; }
+body > section:last-child a { display: inline-flex; align-items: center; min-height: 30px; font-size: 12px; font-weight: 700; }

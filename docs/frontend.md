@@ -84,7 +84,7 @@ extension\
 
 | キー | 内容 |
 |---|---|
-| `settings` | `paused` / `aliasEnabled` / `suggestEnabled` / `dedupeEnabled` / `versionEnabled` |
+| `settings` | `paused` / `aliasEnabled` / `suggestEnabled` / `dedupeEnabled` / `versionEnabled` / `hideDownloadUi` / `helpEnabled`（設定画面の解説の表示） |
 | `rules` | `{ id, scope('domain'\|'path'), host, pathPrefix, destDir, unzip }` の配列 |
 | `favorites` | `{ id, name, path }` の配列 |
 | `moves` | 移動の履歴（最大 1000 件）。`moveId, dest, destDir, originalName, finalName, displayName, via, undone, ts, pageUrl, pageTitle, fileUrl` |

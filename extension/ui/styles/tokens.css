@@ -1,25 +1,41 @@
-/* デザイントークン（色）。配色を変えるときは、このファイルだけを編集する。 */
+/* FileNest visual tokens — calm, flat interface */
 :root {
-  --bg: #ffffff;
-  --fg: #1f2933;
-  --muted: #667085;
-  --line: #d9dee5;
-  --accent: #2f6fed;
+  color-scheme: light dark;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-soft: #f1f3f6;
+  --fg: #1d2735;
+  --muted: #687586;
+  --line: #e1e5eb;
+  --accent: #315fce;
+  --accent-hover: #254eae;
   --accent-fg: #ffffff;
-  --danger: #c0392b;
-  --warn-bg: #fff4e5;
-  --ok: #1e8e3e;
+  --danger: #bd3948;
+  --danger-soft: #fff0f1;
+  --warn-bg: #fff7e8;
+  --warn-fg: #946200;
+  --ok: #16835d;
+  --ok-soft: #eaf8f1;
+  --shadow: 0 1px 2px rgba(20, 32, 50, .035);
+  --radius: 6px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1b1f24;
-    --fg: #e6e9ee;
-    --muted: #9aa4b2;
-    --line: #38404a;
-    --accent: #6c9bff;
-    --accent-fg: #101418;
-    --danger: #ff7b6e;
-    --warn-bg: #3a2f1c;
-    --ok: #5fd08a;
+    --bg: #141a23;
+    --surface: #1c2531;
+    --surface-soft: #232e3c;
+    --fg: #edf2f8;
+    --muted: #a5b0bf;
+    --line: #344151;
+    --accent: #82a7ff;
+    --accent-hover: #a0baff;
+    --accent-fg: #101a2b;
+    --danger: #ff8791;
+    --danger-soft: #3b252d;
+    --warn-bg: #3a3020;
+    --warn-fg: #ffd27a;
+    --ok: #65d6a7;
+    --ok-soft: #203a34;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .16);
   }
 }

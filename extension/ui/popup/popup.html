@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>ポップアップ</title>
+  <link rel="icon" href="../../icons/icon48.png">
   <link rel="stylesheet" href="../styles/tokens.css">
   <link rel="stylesheet" href="../styles/base.css">
   <link rel="stylesheet" href="popup.css">
@@ -18,20 +19,10 @@
 
   <div id="hostBanner" class="banner hidden"></div>
 
-  <section>
-    <label class="row">
-      <input type="checkbox" id="aliasEnabled">
-      <span>ファイルの表示名をリンク文字などに変更する</span>
-    </label>
-  </section>
-
-  <section id="ruleSection">
-    <h2>このページのルール</h2>
-    <div id="currentRule" class="muted small"></div>
-  </section>
-
   <section id="addSection">
     <h2>ルールを追加</h2>
+    <div id="notWebPage" class="muted small hidden"></div>
+    <div id="addForm">
     <div class="muted small mono" id="pageUrl"></div>
     <label class="choice row">
       <input type="radio" name="scope" value="domain" checked>
@@ -44,20 +35,19 @@
     <input type="text" id="pathPrefix" class="hidden" aria-label="パスの接頭辞">
     <div class="row" style="margin-top:8px">
       <button id="addBtn" class="primary">保存フォルダを選択して登録</button>
+      <button id="removeBtn" class="danger hidden">ルールを削除</button>
     </div>
     <div id="addMsg" class="small"></div>
+    </div>
   </section>
 
   <section>
     <h2>最近の移動</h2>
-    <div id="moveAnim" class="move-anim hidden" aria-hidden="true">
-      <span class="chip"></span><span class="arrow"></span><span class="folder"></span>
-    </div>
     <div id="recent" class="small muted">履歴なし</div>
   </section>
 
   <section class="row between">
-    <span><a href="#" id="openOptions">設定</a>　<a href="#" id="openHistory">履歴</a></span>
+    <span><a href="#" id="openOptions">詳細設定（設定・履歴）</a></span>
     <span id="hostVersion" class="muted small"></span>
   </section>
 
