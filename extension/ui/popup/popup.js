@@ -1,8 +1,9 @@
 // ポップアップ。構成: ホスト状態 / 一時停止 / 別名設定 / このページのルール / 最近の移動
 import { findRule, normalizeHost, normalizePrefix, parseUrl } from '../../shared/matcher.js';
 import { STR } from '../../shared/strings.js';
-import { getLocal, renameAlias, send, updateList, updateSetting, withoutDeleted } from '../lib/api.js';
+import { getLocal, send, updateList, updateSetting, withoutDeleted } from '../lib/api.js';
 import { $, el, showError } from '../lib/dom.js';
+import { moveItem } from '../lib/move-item.js';
 
 let currentUrl = null; // 今開いているページ（http/https のときだけ）
 
@@ -59,11 +60,27 @@ async function initRules() {
   $('pathPrefix').value = decodeURI(dir || '/');
 
   refreshRemoveButton();
+  initDestSelect();
   for (const radio of document.querySelectorAll('input[name="scope"]')) {
     radio.addEventListener('change', () => $('pathPrefix').classList.toggle('hidden', selectedScope() !== 'path'));
   }
   $('addBtn').addEventListener('click', addRule);
   $('removeBtn').addEventListener('click', removeRule);
+}
+
+// 保存先: お気に入りフォルダがあれば、ダイアログの代わりに選択できる
+async function initDestSelect() {
+  const favorites = await getLocal('favorites', []);
+  if (!favorites.length) return;
+  const select = $('destSelect');
+  select.replaceChildren(
+    el('option', { value: '' }, STR.popup.destDialog),
+    ...favorites.map((fav) => el('option', { value: fav.path, title: fav.path }, `${fav.name}（${fav.path}）`))
+  );
+  select.classList.remove('hidden');
+  select.addEventListener('change', () => {
+    $('addBtn').textContent = select.value ? STR.popup.registerFavorite : STR.popup.addDefault;
+  });
 }
 
 // このページに適用されるルールがあるときだけ、削除ボタンを表示する
@@ -79,6 +96,7 @@ async function removeRule() {
   await updateList('rules', (list) => list.filter((r) => r.id !== rule.id));
   $('addMsg').className = 'small ok';
   $('addMsg').textContent = STR.popup.ruleRemoved;
+  setTimeout(() => ($('addMsg').textContent = ''), 3000); // 数秒後に消す
   refreshRemoveButton();
 }
 
@@ -86,13 +104,14 @@ async function addRule() {
   const scope = selectedScope();
   const msg = $('addMsg');
   msg.className = 'small muted';
-  msg.textContent = STR.common.dialogOpening;
+  msg.textContent = $('destSelect').value ? '' : STR.common.dialogOpening;
   $('addBtn').disabled = true;
   // フォルダ選択ダイアログを出すとポップアップは閉じるので、保存は Service Worker 側で行われる
   const res = await send('addRuleWithPicker', {
     scope,
     host: currentUrl.hostname,
     pathPrefix: scope === 'path' ? normalizePrefix($('pathPrefix').value) : '',
+    destDir: $('destSelect').value, // お気に入りを選んだ場合は、ダイアログなしで登録する
   });
   $('addBtn').disabled = false;
   if (res.ok) {
@@ -112,72 +131,13 @@ async function addRule() {
 
 async function renderRecent() {
   const moves = await getLocal('moves', []);
-  // 削除済みを除いたうえで、新しい5件を表示する
-  const recent = (await withoutDeleted(moves.slice(-50))).slice(-5).reverse();
+  // 削除済みを除いたうえで、新しい 10 件を表示する
+  const recent = (await withoutDeleted(moves.slice(-50))).slice(-10).reverse();
   if (!recent.length) {
     $('recent').replaceChildren(el('div', { className: 'muted small' }, STR.popup.noRecent));
     return;
   }
-  $('recent').replaceChildren(...recent.map(recentItem));
-}
-
-const fileExtension = (name) => (name.includes('.') ? name.split('.').pop().slice(0, 4).toUpperCase() : '');
-
-function sourceHost(move) {
-  const url = parseUrl(move.pageUrl);
-  return url ? normalizeHost(url.hostname) : STR.popup.sourceUnknown;
-}
-
-const timeLabel = (ts) => new Date(ts).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
-
-// Chrome のダウンロード履歴のように、ファイルのアイコン、名前、取得元、操作を並べる
-function recentItem(move) {
-  const shownName = move.displayName || move.finalName;
-
-  // 名前の変更は、「名前を変更」を押したときだけ入力欄を表示する
-  const input = el('input', { type: 'text', value: shownName });
-  const save = el('button', {}, STR.common.save);
-  const note = el('div', { className: 'muted small' });
-  const editor = el('div', { className: 'name hidden' }, input, save);
-  save.addEventListener('click', async () => {
-    save.disabled = true;
-    const res = await renameAlias(move, input.value);
-    save.disabled = false;
-    note.textContent = res.message;
-    if (res.ok) input.value = res.displayName || move.finalName;
-  });
-
-  const link = (label, onClick) => {
-    const b = el('button', { className: 'link' }, label);
-    b.addEventListener('click', () => onClick(b));
-    return b;
-  };
-  const actions = el(
-    'div',
-    { className: 'actions' },
-    link(STR.popup.rename, () => editor.classList.toggle('hidden')),
-    link(STR.common.openFolder, () => send('openFolder', { dest: move.dest })),
-    link(STR.common.undo, async (b) => {
-      b.disabled = true;
-      await send('undoMove', { moveId: move.moveId });
-      renderRecent();
-    })
-  );
-
-  return el(
-    'div',
-    { className: 'recent-item' + (move.undone ? ' undone' : '') },
-    el('div', { className: 'file-icon' }, fileExtension(move.finalName)),
-    el(
-      'div',
-      { className: 'body' },
-      el('div', { className: 'title' }, shownName),
-      ...(shownName !== move.finalName ? [el('div', { className: 'muted small' }, STR.common.originalName(move.finalName))] : []),
-      el('div', { className: 'muted small' }, `${sourceHost(move)} ・ ${timeLabel(move.ts)}`),
-      el('div', { className: 'muted small mono' }, move.destDir),
-      ...(move.undone ? [el('div', { className: 'small' }, STR.common.undone)] : [actions, editor, note])
-    )
-  );
+  $('recent').replaceChildren(...recent.map((move) => moveItem(move, renderRecent, { compact: true })));
 }
 
 // ---------- 起動 ----------
@@ -189,7 +149,14 @@ $('openOptions').addEventListener('click', (e) => {
   e.preventDefault();
   chrome.runtime.openOptionsPage();
 });
+$('openHistory').addEventListener('click', (e) => {
+  e.preventDefault();
+  chrome.tabs.create({ url: chrome.runtime.getURL('ui/history/history.html') });
+});
 initSwitches();
 initRules();
 renderRecent();
 refreshHost();
+
+// ファイルが別の場所で削除された場合に備え、ポップアップを開いている間は定期的に確認する
+setInterval(() => !document.hidden && renderRecent(), 5000);

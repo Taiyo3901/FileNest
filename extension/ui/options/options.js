@@ -30,14 +30,8 @@ async function initSettings() {
     box.checked = key in settings ? !!settings[key] : box.dataset.default === 'true';
     box.onchange = async () => {
       await updateSetting(key, box.checked);
-      if (key === 'helpEnabled') applyHelpVisibility(box.checked);
     };
   }
-  applyHelpVisibility('helpEnabled' in settings ? !!settings.helpEnabled : true);
-}
-
-function applyHelpVisibility(enabled) {
-  document.body.classList.toggle('help-disabled', !enabled);
 }
 
 function addHelpIndicators() {

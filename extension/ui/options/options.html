@@ -12,14 +12,6 @@
   <main>
     <div class="page-heading">
       <h1 id="product"></h1>
-      <div class="display-preferences" aria-label="表示設定">
-        <span class="display-label">表示設定</span>
-        <label class="switch-toggle" title="各項目の解説を表示する">
-          <span class="switch-text">解説</span>
-          <input type="checkbox" data-setting="helpEnabled" data-default="true" aria-label="各項目の解説を表示する">
-          <span class="switch-track" aria-hidden="true"></span>
-        </label>
-      </div>
     </div>
     <nav class="page-tabs" aria-label="FileNestメニュー">
       <a class="page-tab active" href="options.html" aria-current="page">設定</a>
@@ -27,7 +19,7 @@
     </nav>
 
     <section>
-      <h2 data-help="FileNestのファイル整理を実行する補助プログラムとの接続状態を確認します。">ホストとの接続</h2>
+      <h2 data-help="ファイルの移動を実行する補助プログラム（Python のホスト）と、通信できるかを確認します。&#10;「接続成功」と表示されれば、使用できます。&#10;&#10;未登録のエラーが出た場合: コマンドプロンプトで py -3 install.py を実行してから、もう一度確認してください。">ホストとの接続</h2>
       <div class="row">
         <button id="checkBtn">接続確認</button>
         <span id="hostStatus" class="small"></span>
@@ -37,21 +29,21 @@
     </section>
 
     <section>
-      <h2 data-help="必要に応じて有効・無効を切り替えられる追加機能です。">オプション機能</h2>
-      <label class="opt" data-help="ルールがないサイトでも、以前使った保存先を候補として表示します。">
+      <h2 data-help="追加の機能を、項目ごとに ON / OFF できます。変更はすぐに反映されます。&#10;&#10;初期状態で ON なのは、「前回の移動フォルダを提案する」だけです。「初期値に戻す」で、この状態に戻せます。">オプション機能</h2>
+      <label class="opt" data-help="ルールを登録していないサイトからダウンロードしたとき、そのサイトで前回使った保存フォルダを、通知で提案します。&#10;&#10;例: example.com のファイルを D:\資料 へ移動した後、同じサイトで再度ダウンロードすると、「D:\資料 へ移動しますか？」と通知します。「ルールとして登録」を選ぶと、次回から自動で移動します。">
         <input type="checkbox" data-setting="suggestEnabled" data-default="true">
         <span>ルール未登録のサイトで、前回の移動フォルダを提案する</span></label>
-      <label class="opt" data-help="ファイル名ではなく内容を比較し、同じファイルが既にある場合は今回のダウンロード分を削除します。">
+      <label class="opt" data-help="保存フォルダ（サブフォルダを含む）に、内容が同じファイルがあるときは、ダウンロードしたファイルを削除します。&#10;判定はファイル名ではなく、内容（SHA-256）で行います。1 バイトでも違えば、別のファイルとして扱います。&#10;&#10;例: report.pdf がある状態で、同じ内容の report (1).pdf をダウンロードすると、report (1).pdf を削除し、既存ファイルの場所を通知します。">
         <input type="checkbox" data-setting="dedupeEnabled">
         <span>同一内容のファイルが既存の場合、ダウンロード分を削除する<br>
         <span class="muted small">既存ファイルの場所を通知します</span></span></label>
-      <label class="opt" data-help="同じURLから更新版をダウンロードしたとき、以前のファイルを old フォルダに残します。">
+      <label class="opt" data-help="同じ URL から、内容が更新されたファイルをダウンロードしたとき、以前のファイルを old フォルダへ移し、新しいファイルを元の名前で保存します。&#10;以前のファイルは、自動では元に戻りません。&#10;&#10;例: D:\資料\price.xlsx がある状態で更新版をダウンロードすると、以前のファイルは D:\資料\old\price (日時).xlsx になります。">
         <input type="checkbox" data-setting="versionEnabled">
         <span>同一 URL の再ダウンロードで内容が更新された場合、旧版を old フォルダへ退避する</span></label>
-      <label class="opt" data-help="ダウンロードリンクの文字列などを、保存後のファイル表示名として利用します。">
+      <label class="opt" data-help="エクスプローラー上の表示名だけを、リンクの文字やページのタイトルに変更します。実際のファイル名と内容は変わりません。&#10;&#10;例: リンクの文字が「2026年度 募集要項」の場合、report.pdf はエクスプローラーで「2026年度 募集要項.pdf」と表示されます。">
         <input type="checkbox" data-setting="aliasEnabled">
         <span>ファイルの表示名をリンク文字などに変更する</span></label>
-      <label class="opt" data-help="ダウンロード中にChromeが表示するポップアップとアイコンの動きを隠します。進行状況は、FileNestのアイコンの進捗リングで確認できます。">
+      <label class="opt" data-help="ダウンロード中に Chrome が表示する標準のポップアップと、ツールバーのダウンロードアイコンの動きを、非表示にします。&#10;進行状況は、FileNest のアイコンの進捗リングと、chrome://downloads で確認できます。">
         <input type="checkbox" data-setting="hideDownloadUi">
         <span>Chrome 標準のダウンロード表示（ポップアップ、アイコンの動き）を隠す<br>
         <span class="muted small">進行状況は、拡張機能のアイコンの進捗リングと chrome://downloads で確認できます</span></span></label>
@@ -59,11 +51,10 @@
         <button id="resetBtn">初期値に戻す</button>
         <span id="resetMsg" class="small ok"></span>
       </div>
-      <p class="muted small">ルール、お気に入りフォルダ、履歴は変更しません。</p>
     </section>
 
     <section>
-      <h2 data-help="よく使う保存先を登録しておくと、ルール作成時に選びやすくなります。">お気に入りフォルダ</h2>
+      <h2 data-help="よく使う保存フォルダを登録します。登録したフォルダは、次の 2 か所で選べます。&#10;・ポップアップの「ルールを追加」にある、保存先の選択欄&#10;・リンクや画像を右クリックしたときの「お気に入りフォルダに保存」&#10;&#10;右クリックでの保存は、ルールと一時停止より優先されます。">お気に入りフォルダ</h2>
       <table id="favorites">
         <thead><tr><th>名称</th><th>フォルダ</th><th></th></tr></thead>
         <tbody></tbody>
@@ -76,7 +67,7 @@
     </section>
 
     <section>
-      <h2 data-help="登録したサイトと保存先の一覧です。条件が重なる場合は、より詳細な条件が優先されます。">登録済みルール（詳細な条件を優先）</h2>
+      <h2 data-help="サイト（またはパス）と保存フォルダの対応表です。ダウンロードを開始したページに合うルールの保存フォルダへ、自動で移動します。&#10;&#10;範囲: 「サイト全体」はサブドメインを含みます。「このパス配下」は、指定したパス以下のページだけが対象です。&#10;ZIP 自動展開: ON にすると、そのルールで移動した ZIP を展開します。&#10;&#10;例: example.com（サイト全体）を D:\資料、example.com/docs/（パス配下）を D:\仕様書 にした場合、example.com/docs/ のページからのダウンロードは D:\仕様書 へ移動します。条件が詳細なルールが優先されるためです。">登録済みルール（詳細な条件を優先）</h2>
       <table id="rules">
         <thead><tr><th>対象</th><th>範囲</th><th>保存フォルダ</th><th>ZIP 自動展開</th><th></th></tr></thead>
         <tbody></tbody>
@@ -85,7 +76,7 @@
     </section>
 
     <section>
-      <h2 data-help="設定をJSONファイルに保存したり、保存済みの設定を読み込んだりできます。">設定のエクスポート・インポート</h2>
+      <h2 data-help="ルール、お気に入りフォルダ、オプション設定、前回の移動フォルダの記録を、JSON ファイルに保存・復元します。履歴は対象外です。&#10;インポートすると、既存の設定は置き換わります。&#10;&#10;使い方: 別のパソコンへ設定を移すときは、元のパソコンでエクスポートし、移行先でインポートします。">設定のエクスポート・インポート</h2>
       <div class="row">
         <button id="exportBtn">エクスポート（JSON）</button>
         <button id="importBtn">インポート</button>

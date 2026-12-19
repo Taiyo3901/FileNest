@@ -15,6 +15,7 @@ import desktop_ini
 import mover
 import pathguard
 import protocol
+import recycler
 import versioning
 import zipper
 
@@ -212,6 +213,27 @@ def handle_set_alias(payload, ctx):
     return {}
 
 
+def handle_delete_file(payload, ctx):
+    """許可フォルダ内のファイルを、ごみ箱へ移す。すでに無ければ何もしない。"""
+    path = _require_str(payload, "path")
+    if not pathguard.is_allowed(path, ctx.allowed_file):
+        raise HostError("DEST_NOT_ALLOWED", "許可されていないフォルダのファイルです")
+    if not os.path.exists(path):
+        return {"deleted": False}
+    if not os.path.isfile(path):
+        raise HostError("NOT_A_FILE", "ファイルではないため削除できません")
+    folder, name = os.path.split(os.path.normpath(path))
+    try:
+        recycler.move_to_recycle_bin(os.path.normpath(path))
+    except OSError as e:
+        raise HostError("DELETE_FAILED", f"ファイルを削除できません: {e}")
+    try:
+        desktop_ini.remove_alias(folder, name)
+    except (OSError, ValueError) as e:
+        logging.warning("別名の解除に失敗: %s", e)
+    return {"deleted": True}
+
+
 MAX_EXISTS_PATHS = 2000
 
 
@@ -233,6 +255,7 @@ HANDLERS = {
     "open_folder": handle_open_folder,
     "set_alias": handle_set_alias,
     "exists": handle_exists,
+    "delete_file": handle_delete_file,
 }
 
 

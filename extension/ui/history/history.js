@@ -1,74 +1,56 @@
-// 履歴画面。移動の記録を検索し、カードで一覧する。
+// 履歴画面。移動の記録を検索し、Chrome のダウンロード履歴のように日付ごとに一覧する。
 import { searchMoves } from '../../shared/history-search.js';
-import { parseUrl } from '../../shared/matcher.js';
 import { STR } from '../../shared/strings.js';
-import { getLocal, renameAlias, send, withoutDeleted } from '../lib/api.js';
+import { getLocal, withoutDeleted } from '../lib/api.js';
 import { $, el } from '../lib/dom.js';
+import { moveItem } from '../lib/move-item.js';
 
 const MAX_CARDS = 100; // 描画負荷を抑えるための上限
 
-function sourceLine(move) {
-  const url = parseUrl(move.pageUrl);
-  if (!url) return el('span', { className: 'muted' }, `${STR.history.source}: ${STR.common.noRecord}`);
-  const link = el('a', { href: url.href, target: '_blank', rel: 'noreferrer' }, move.pageTitle || decodeURI(url.href));
-  return el('div', { className: 'meta small' }, `${STR.history.source}: `, link);
+// Chrome のダウンロード履歴のように、日付ごとにまとめる
+function dayHeading(ts) {
+  const d = new Date(ts);
+  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(new Date()) - day(d)) / 86400000);
+  const date = d.toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' });
+  if (diff === 0) return `今日 - ${date}`;
+  if (diff === 1) return `昨日 - ${date}`;
+  return d.getFullYear() === new Date().getFullYear() ? date : d.toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
 }
 
-function renameRow(move) {
-  const input = el('input', { type: 'text', value: move.displayName || move.finalName });
-  const save = el('button', {}, STR.history.rename);
-  const note = el('span', { className: 'muted small' });
-  save.addEventListener('click', async () => {
-    save.disabled = true;
-    const res = await renameAlias(move, input.value);
-    save.disabled = false;
-    note.textContent = res.message;
-    if (res.ok) input.value = res.displayName || move.finalName;
-  });
-  return el('div', { className: 'name' }, input, save, note);
-}
-
-function actionRow(move) {
-  const open = el('button', {}, STR.common.openFolder);
-  const undo = el('button', {}, STR.common.undo);
-  open.addEventListener('click', () => send('openFolder', { dest: move.dest }));
-  undo.addEventListener('click', () => {
-    undo.disabled = true;
-    send('undoMove', { moveId: move.moveId });
-  });
-  return el('div', { className: 'actions' }, open, undo);
-}
-
-function card(move) {
-  const tags = [STR.via[move.via], move.undone && STR.common.undone].filter(Boolean).map((t) => el('span', { className: 'tag' }, t));
-  const renamed = move.finalName !== move.originalName ? STR.history.savedAs(move.finalName) : '';
-  return el(
-    'div',
-    { className: 'card' + (move.undone ? ' undone' : '') },
-    el('div', { className: 'title' }, move.displayName || move.finalName, ...tags),
-    el('div', { className: 'meta small muted' }, STR.common.originalName(move.originalName) + renamed),
-    el('div', { className: 'meta small mono' }, move.destDir),
-    sourceLine(move),
-    el('div', { className: 'meta small muted mono' }, STR.history.fileUrl(move.fileUrl || STR.common.noRecord)),
-    el('div', { className: 'meta small muted' }, new Date(move.ts).toLocaleString('ja-JP')),
-    ...(move.undone ? [] : [renameRow(move)]),
-    ...(move.undone ? [] : [actionRow(move)])
-  );
+function groupByDay(moves) {
+  const nodes = [];
+  let last = null;
+  let group = null;
+  for (const move of moves) {
+    const heading = dayHeading(move.ts);
+    if (heading !== last) {
+      last = heading;
+      group = el('div', { className: 'day-group' });
+      nodes.push(el('h2', { className: 'day-heading' }, heading), group);
+    }
+    group.append(moveItem(move, loadMoves));
+  }
+  return nodes;
 }
 
 let alive = []; // 実体が削除されていない履歴
 
 async function loadMoves() {
+  // 実体が削除されている履歴は表示しない
   alive = await withoutDeleted(await getLocal('moves', []));
   render();
 }
 
 function render() {
+  // 再描画しても、開いている項目は開いたままにする
+  const opened = new Set([...document.querySelectorAll('details.move-item[open]')].map((d) => d.dataset.moveId));
   const moves = alive;
   const found = searchMoves(moves, $('query').value);
   $('count').textContent = STR.history.count(found.length, moves.length);
   $('empty').classList.toggle('hidden', found.length > 0);
-  $('list').replaceChildren(...found.slice(0, MAX_CARDS).map(card));
+  $('list').replaceChildren(...groupByDay(found.slice(0, MAX_CARDS)));
+  for (const d of document.querySelectorAll('details.move-item')) d.open = opened.has(d.dataset.moveId);
 }
 
 document.title = STR.history.pageTitle(chrome.runtime.getManifest().name);
@@ -79,3 +61,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.moves && document.activeElement?.tagName !== 'INPUT') loadMoves();
 });
 loadMoves();
+
+// エクスプローラーなどでファイルが削除された場合に備え、画面を見ている間は定期的に確認する
+const refresh = () => {
+  if (!document.hidden && document.activeElement?.tagName !== 'INPUT') loadMoves();
+};
+setInterval(refresh, 5000);
+document.addEventListener('visibilitychange', refresh);
+window.addEventListener('focus', refresh);

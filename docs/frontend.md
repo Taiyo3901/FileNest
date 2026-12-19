@@ -73,7 +73,8 @@ extension\
 | `addFavorite` | フォルダを選択してお気に入りに追加 |
 | `renameAlias` | 表示名（別名）の変更 |
 | `openFolder` | エクスプローラーで表示 |
-| `undoMove` | 移動の取消 |
+| `removeHistory` | 履歴の 1 件を削除（ファイルは残す） |
+| `deleteFile` | ファイルをごみ箱へ移し、履歴からも削除 |
 | `findMissing` | 削除済みファイルのパスの確認（`withoutDeleted()` が使用） |
 
 新しい type を追加するときは、`background/service-worker.js` の `onMessage` と、`dev/mock-chrome.js` の `onMessage` の両方に追加してください。
@@ -84,7 +85,7 @@ extension\
 
 | キー | 内容 |
 |---|---|
-| `settings` | `paused` / `aliasEnabled` / `suggestEnabled` / `dedupeEnabled` / `versionEnabled` / `hideDownloadUi` / `helpEnabled`（設定画面の解説の表示） |
+| `settings` | `paused` / `aliasEnabled` / `suggestEnabled` / `dedupeEnabled` / `versionEnabled` / `hideDownloadUi` |
 | `rules` | `{ id, scope('domain'\|'path'), host, pathPrefix, destDir, unzip }` の配列 |
 | `favorites` | `{ id, name, path }` の配列 |
-| `moves` | 移動の履歴（最大 1000 件）。`moveId, dest, destDir, originalName, finalName, displayName, via, undone, ts, pageUrl, pageTitle, fileUrl` |
+| `moves` | 移動の履歴（最大 1000 件）。`moveId, dest, destDir, originalName, finalName, displayName, via, ts, pageUrl, pageTitle, fileUrl` |

@@ -163,3 +163,28 @@ def test_存在確認は許可外のパスを確認しない(env):
 def test_存在確認は不正な形式を拒否(env):
     res = host.handle(req("exists", {"paths": "a.txt"}), env["ctx"])
     assert not res["ok"] and res["error"]["code"] == "BAD_REQUEST"
+
+
+def test_ファイルをごみ箱へ移して別名も解除する(env, monkeypatch):
+    trashed = []
+    monkeypatch.setattr(host.recycler, "move_to_recycle_bin", lambda p: (trashed.append(p), os.remove(p)))
+    src = make_file(env["downloads"], "a.pdf")
+    dest = host.handle(req("move", {"src": src, "destDir": str(env["dest"]), "displayName": "表示"}), env["ctx"])["data"]["dest"]
+    res = host.handle(req("delete_file", {"path": dest}), env["ctx"])
+    assert res["ok"] and res["data"]["deleted"] is True
+    assert trashed == [os.path.normpath(dest)]
+    assert desktop_ini.read_aliases(str(env["dest"])) == {}
+
+
+def test_すでに無いファイルの削除は何もしない(env, monkeypatch):
+    monkeypatch.setattr(host.recycler, "move_to_recycle_bin", lambda p: pytest.fail("呼ばれないはず"))
+    res = host.handle(req("delete_file", {"path": str(env["dest"] / "none.pdf")}), env["ctx"])
+    assert res["ok"] and res["data"]["deleted"] is False
+
+
+def test_許可外のファイルは削除しない(env, monkeypatch):
+    monkeypatch.setattr(host.recycler, "move_to_recycle_bin", lambda p: pytest.fail("呼ばれないはず"))
+    other = make_file(env["downloads"], "keep.pdf")
+    res = host.handle(req("delete_file", {"path": other}), env["ctx"])
+    assert not res["ok"] and res["error"]["code"] == "DEST_NOT_ALLOWED"
+    assert os.path.isfile(other)

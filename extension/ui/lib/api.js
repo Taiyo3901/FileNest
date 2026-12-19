@@ -23,15 +23,15 @@ export async function updateList(key, fn) {
 }
 
 /**
- * 移動履歴のうち、実体のファイルが削除済みのものを除く。取消済みの履歴は、実体が無いのが正常なので残す。
+ * 移動履歴のうち、実体のファイルが削除済みのものを除く（旧版の「取消済み」の履歴も除く）。
  * ホストに接続できない場合は、すべて残す。
  */
 export async function withoutDeleted(moves) {
-  const targets = moves.filter((m) => !m.undone).map((m) => m.dest);
-  if (!targets.length) return moves;
-  const res = await send('findMissing', { paths: targets });
+  const live = moves.filter((m) => !m.undone);
+  if (!live.length) return live;
+  const res = await send('findMissing', { paths: live.map((m) => m.dest) });
   const missing = new Set(res?.ok ? res.missing : []);
-  return moves.filter((m) => m.undone || !missing.has(m.dest));
+  return live.filter((m) => !missing.has(m.dest));
 }
 
 /** 移動履歴の1件について、表示名を変更する（空欄なら別名を解除）。 */

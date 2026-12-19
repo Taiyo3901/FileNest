@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "FileNest（仮）",
+  "name": "FileNest",
   "version": "0.1.0",
   "description": "サイトやページごとに、ダウンロードしたファイルを指定フォルダへ自動で移動します。",
   "permissions": [

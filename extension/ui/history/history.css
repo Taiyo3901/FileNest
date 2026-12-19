@@ -1,6 +1,8 @@
 main { max-width: 900px; }
 #query { min-height: 42px; padding: 9px 12px; font-size: 14px; background: var(--surface); }
 #count { margin: 12px 1px 8px; color: var(--muted); font-weight: 650; }
-.card .title { color: var(--fg); }
-.card .actions button { min-height: 31px; }
-@media (max-width: 600px) { main { padding: 20px 14px 36px; } .card .name { flex-wrap: wrap; } }
+@media (max-width: 600px) { main { padding: 20px 14px 36px; } }
+
+/* 日付ごとのグループ（Chrome のダウンロード履歴に似せる） */
+.day-heading { margin: 22px 0 6px; font-size: 14px; font-weight: 700; color: var(--fg); }
+.day-group { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }

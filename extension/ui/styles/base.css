@@ -54,16 +54,6 @@ td button { min-height: 30px; padding: 4px 9px; font-size: 12px; }
 #addFavBtn, #checkBtn, #exportBtn, #importBtn { min-height: 37px; }
 #hostStatus, #ioMsg, #favMsg { font-weight: 600; }
 #extId { display: inline-block; margin-top: 3px; }
-.card { padding: 13px 2px; margin: 0; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; transition: background .15s ease; }
-.card:hover { background: color-mix(in srgb, var(--accent) 3%, transparent); transform: none; }
-.card.undone { opacity: .62; background: transparent; }
-.card .title { font-size: 14px; font-weight: 750; overflow-wrap: anywhere; }
-.card .meta { margin-top: 5px; line-height: 1.5; overflow-wrap: anywhere; }
-.card .meta a { font-weight: 600; }
-.card .name { display: flex; gap: 7px; margin-top: 9px; align-items: center; }
-.card .name input { flex: 1; }
-.card .actions { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
-.card .actions button { min-height: 32px; }
 .tag { display: inline-block; vertical-align: 1px; padding: 2px 7px; margin-left: 6px; color: var(--muted); background: var(--surface-soft); border-radius: 3px; font-size: 10px; font-weight: 650; }
 mark { padding: 0 1px; color: #332500; background: #ffdf80; }
 #empty { padding: 28px 10px; text-align: center; color: var(--muted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -71,9 +61,8 @@ mark { padding: 0 1px; color: #332500; background: #ffdf80; }
 
 /* Inline explanations */
 .info-tip { position: relative; display: inline-grid; place-items: center; width: 17px; height: 17px; flex: 0 0 17px; margin-left: 7px; border: 1px solid var(--muted); border-radius: 50%; color: var(--muted); font: 700 11px/1 system-ui, sans-serif; cursor: help; vertical-align: 1px; }
-.info-tip::after { content: attr(data-tooltip); position: absolute; z-index: 20; left: 50%; bottom: calc(100% + 9px); width: min(260px, 72vw); padding: 9px 11px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--fg); box-shadow: 0 5px 18px rgba(20,32,50,.14); font-family: inherit; font-size: 12px; line-height: 1.55; font-weight: 400; text-align: left; white-space: normal; opacity: 0; visibility: hidden; transform: translate(-50%, 4px); transition: opacity .12s ease, transform .12s ease, visibility .12s; pointer-events: none; }
-.info-tip:hover::after, .info-tip:focus-visible::after { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-.help-disabled .info-tip { display: none !important; }
-.opt .info-tip { margin-left: 2px; margin-top: 1px; }
-@media (max-width: 520px) { .info-tip::after { left: auto; right: -8px; transform: translate(0,4px); } .info-tip:hover::after, .info-tip:focus-visible::after { transform: translate(0,0); } }
-.opt .info-tip { flex: 0 0 17px; }
+/* 吹き出しは、見出しの横のアイコンでは右へ、項目の右端のアイコンでは左へ伸ばす（画面の外へはみ出さないため） */
+.info-tip::after { content: attr(data-tooltip); position: absolute; z-index: 20; left: -8px; bottom: calc(100% + 9px); width: min(360px, 80vw); padding: 10px 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--fg); box-shadow: 0 5px 18px rgba(20,32,50,.14); font-family: inherit; font-size: 12px; line-height: 1.6; font-weight: 400; text-align: left; white-space: pre-line; opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .12s ease, transform .12s ease, visibility .12s; pointer-events: none; }
+.opt .info-tip::after { left: auto; right: -8px; }
+.info-tip:hover::after, .info-tip:focus-visible::after { opacity: 1; visibility: visible; transform: translateY(0); }
+.opt .info-tip { flex: 0 0 17px; margin-left: 2px; margin-top: 1px; }

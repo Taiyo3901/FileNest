@@ -1,32 +1,27 @@
-body { width: 390px; max-height: 620px; overflow-y: auto; background: var(--bg); }
-header { position: sticky; top: 0; z-index: 2; padding: 14px 17px; background: var(--surface); border-bottom: 1px solid var(--line); }
-header h1 { display: flex; align-items: center; gap: 8px; font-size: 18px; }
-header label { gap: 7px; color: var(--muted); font-size: 12px; font-weight: 700; }
-header input { width: 17px; height: 17px; accent-color: var(--ok); }
-body > section { margin: 0 15px; padding: 13px 2px; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
-body > section:last-child { margin-bottom: 8px; border-bottom: 0; }
-body > section > .row { flex-wrap: wrap; }
-.choice { padding: 8px 4px; margin: 4px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+body { width: 380px; max-height: 600px; overflow-y: auto; background: var(--bg); }
+header { position: sticky; top: 0; z-index: 2; gap: 10px; padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+header h1 { display: flex; align-items: center; gap: 7px; font-size: 16px; }
+header h1::before { width: 24px; height: 24px; }
+header .header-link { margin-left: auto; font-size: 12px; }
+header label.pause { gap: 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
+header input { width: 16px; height: 16px; accent-color: var(--ok); }
+body > section { margin: 0 14px; padding: 8px 2px; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+body > section:last-of-type { border-bottom: 0; }
+h2 { margin: 0 0 6px; font-size: 13px; }
+.section-head { margin-bottom: 2px; }
+.section-head h2 { margin: 0; }
+.section-head a { font-weight: 600; }
+.choice { gap: 8px; padding: 4px 4px; margin: 2px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
 .choice:has(input:checked) { color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, transparent); }
 .choice span { font-size: 12px; }
-#pageUrl { margin: 0 0 9px; padding: 5px 0; color: var(--muted); overflow-wrap: anywhere; }
-#pathPrefix { margin: 5px 0 0 24px; width: calc(100% - 24px); }
-#addBtn { flex: 1; min-height: 40px; }
-#removeBtn { min-height: 40px; }
-#addMsg { margin-top: 8px; }
-/* 最近の移動: Chrome のダウンロード履歴に似せた行 */
-.recent-item { display: flex; gap: 11px; padding: 11px 0; border-top: 1px solid var(--line); }
-.recent-item:first-child { border-top: 0; }
-.recent-item .body { flex: 1; min-width: 0; }
-.recent-item .title { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
-.recent-item .actions { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 5px; }
-.recent-item .name { display: flex; gap: 6px; margin-top: 7px; }
-.recent-item .name input { flex: 1; }
-.recent-item.undone { opacity: .58; }
-.recent-item.undone .title { text-decoration: line-through; }
-
-/* ファイルのアイコン（折り返しの付いた書類。拡張子を載せる） */
-.file-icon { position: relative; flex: none; width: 30px; height: 38px; margin-top: 2px; border-radius: 3px 10px 3px 3px; background: var(--accent); color: var(--accent-fg); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; font-size: 8px; font-weight: 800; letter-spacing: .3px; overflow: hidden; }
-.file-icon::before { content: ''; position: absolute; top: 0; right: 0; width: 9px; height: 9px; background: rgba(255, 255, 255, .55); border-bottom-left-radius: 3px; }
-body > section:last-child { background: transparent; padding: 9px 2px 12px; }
-body > section:last-child a { display: inline-flex; align-items: center; min-height: 30px; font-size: 12px; font-weight: 700; }
+#pageUrl { margin: 0 0 4px; padding: 0; color: var(--muted); overflow-wrap: anywhere; }
+#pathPrefix { margin: 4px 0 0 24px; width: calc(100% - 24px); min-height: 30px; padding: 4px 8px; }
+#destSelect { width: 100%; min-height: 30px; margin-top: 6px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--fg); font: inherit; font-size: 12px; }
+.buttons { margin-top: 6px; gap: 6px; }
+.buttons button { min-height: 28px; padding: 3px 10px; font-size: 12px; }
+#addMsg:empty { display: none; }
+#addMsg { margin-top: 4px; }
+.footer { padding: 2px 16px 8px; }
+/* 最近の移動: 共通の move-item.css を使う。ポップアップでは、全体を 1 つの枠にまとめる */
+#recent { margin: 0 -2px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
+#recent > .small { padding: 10px 12px; }

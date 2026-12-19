@@ -29,7 +29,7 @@
   function move(id, name, displayName, via, destDir, ts, undone) {
     return {
       moveId: id, dest: `${destDir}\\${name}`, destDir, originalName: name, finalName: name, displayName, via, undone, ts,
-      pageUrl: 'https://example.com/docs/guide/', pageTitle: 'ガイド | Example', fileUrl: `https://cdn.example.com/files/${name}`,
+      pageUrl: 'https://example.com/docs/guide/', pageTitle: 'ガイド | Example', fileUrl: name === 'guide.pdf' ? `https://cdn.example.com/files/download?token=abcdef0123456789abcdef0123456789&expires=1893456000&signature=0123456789abcdef0123456789abcdef0123456789abcdef&name=${name}` : `https://cdn.example.com/files/${name}`,
     };
   }
 
@@ -76,7 +76,7 @@
           : { ok: true, version: '0.2.0', python: '3.12.0' };
       case 'addRuleWithPicker': {
         await wait(800); // フォルダ選択ダイアログの待ち時間を模擬
-        const rule = { id: 'r' + Date.now(), scope: msg.scope, host: msg.host, pathPrefix: msg.pathPrefix, destDir: 'C:\\Users\\demo\\Selected', unzip: false };
+        const rule = { id: 'r' + Date.now(), scope: msg.scope, host: msg.host, pathPrefix: msg.pathPrefix, destDir: msg.destDir || 'C:\\Users\\demo\\Selected', unzip: false };
         setState({ rules: [...state.rules, rule] });
         return { ok: true, rule };
       }
@@ -93,8 +93,9 @@
       case 'findMissing':
         // ?gone を付けると、最新の移動が「削除済み」になる
         return { ok: true, missing: params.has('gone') && state.moves.length ? [state.moves[state.moves.length - 1].dest] : [] };
-      case 'undoMove':
-        setState({ moves: state.moves.map((m) => (m.moveId === msg.moveId ? { ...m, undone: true } : m)) });
+      case 'removeHistory':
+      case 'deleteFile':
+        setState({ moves: state.moves.filter((m) => m.moveId !== msg.moveId) });
         return { ok: true };
       default:
         return { ok: false, error: { message: `模擬未対応: ${msg.type}` } };

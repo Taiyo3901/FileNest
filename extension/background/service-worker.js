@@ -117,11 +117,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     case 'findMissing':
       findMissing(msg.paths).then(sendResponse);
       return true;
-    case 'undoMove':
-      store.findMove(msg.moveId).then(async (move) => {
-        if (move) await undoMove(move);
-        sendResponse({ ok: !!move });
-      });
+    case 'removeHistory':
+      store.removeMove(msg.moveId).then((move) => sendResponse({ ok: !!move }));
+      return true;
+    case 'deleteFile':
+      deleteFile(msg.moveId).then(sendResponse);
       return true;
     default:
       return false;
@@ -195,7 +195,7 @@ async function performMove({ file, destDir, source, via, ruleId = null, unzip = 
   if (settings.versionEnabled && file.fileUrl) {
     // 同一 URL の移動履歴があれば、そのファイルを旧版の退避候補にする
     const moves = await store.getLocal('moves', []);
-    const prev = [...moves].reverse().find((m) => !m.undone && m.fileUrl === file.fileUrl);
+    const prev = [...moves].reverse().find((m) => m.fileUrl === file.fileUrl);
     if (prev) options.replaceOf = prev.dest;
   }
 
@@ -230,7 +230,6 @@ async function performMove({ file, destDir, source, via, ruleId = null, unzip = 
         archived: res.archived || null,
         extractedTo: res.extractedTo || null,
         ts: Date.now(),
-        undone: false,
       },
       {
         displayName: displayName || '',
@@ -362,7 +361,6 @@ chrome.notifications.onButtonClicked.addListener(async (id, index) => {
   const move = await store.findMove(id.slice('move:'.length));
   if (!move) return;
   if (index === 0) await openFolder(move.dest);
-  else if (index === 1) await undoMove(move);
 });
 
 chrome.notifications.onClicked.addListener(async (id) => {
@@ -379,17 +377,17 @@ async function openFolder(path) {
   }
 }
 
-async function undoMove(move) {
+/** 移動したファイルをごみ箱へ移し、履歴からも削除する。 */
+async function deleteFile(moveId) {
+  const move = await store.findMove(moveId);
+  if (!move) return { ok: false, error: { message: STR.notify.historyMissing } };
   try {
-    const res = await callHost('undo', { moveId: move.moveId });
-    await store.markUndone(move.moveId);
-    chrome.notifications.clear(`move:${move.moveId}`);
-    const lines = [res.restoredTo];
-    if (res.archivedRestored) lines.push(STR.notify.archivedRestored);
-    if (res.extractedLeft) lines.push(STR.notify.extractedLeft(res.extractedLeft));
-    notifySimple(`undo:${move.moveId}`, STR.notify.undoTitle, lines.join('\n'));
+    await callHost('delete_file', { path: move.dest });
+    await store.removeMove(moveId);
+    chrome.notifications.clear(`move:${moveId}`);
+    return { ok: true };
   } catch (e) {
-    await reportError(e);
+    return failure(e);
   }
 }
 
@@ -501,10 +499,19 @@ async function upsertRule({ scope, host, pathPrefix, destDir }) {
 
 /** フォルダ選択ダイアログを開き、選ばれたフォルダでルールを登録する。
  *  ダイアログを出すとポップアップは閉じるので、保存まで Service Worker 側で済ませる。 */
-async function addRuleWithPicker({ scope, host, pathPrefix }) {
+async function addRuleWithPicker({ scope, host, pathPrefix, destDir }) {
   try {
-    const picked = await callHost('pick_folder', {}, { long: true });
-    const rule = await upsertRule({ scope, host, pathPrefix, destDir: picked.path });
+    let dir = destDir;
+    if (dir) {
+      // お気に入りフォルダの選択: 登録済みのフォルダだけを受け付ける（許可フォルダには、追加時に登録済み）
+      const favorites = await store.getFavorites();
+      if (!favorites.some((f) => f.path === dir)) {
+        throw new HostError('FAVORITE_NOT_FOUND', 'お気に入りフォルダが見つかりません。', '設定画面で、お気に入りフォルダを確認してください。');
+      }
+    } else {
+      dir = (await callHost('pick_folder', {}, { long: true })).path;
+    }
+    const rule = await upsertRule({ scope, host, pathPrefix, destDir: dir });
     notifySimple(`rule:${rule.id}`, STR.notify.ruleRegistered, `${STR.scope.label(rule)}\n→ ${rule.destDir}`);
     return { ok: true, rule };
   } catch (e) {

@@ -70,12 +70,12 @@ export async function recordMove(move, alias) {
   await setLocal('aliases', aliases);
 }
 
-export async function markUndone(moveId) {
+/** 履歴の 1 件と、その別名の記録を削除する（ファイルは触らない）。 */
+export async function removeMove(moveId) {
   const moves = await getLocal('moves', []);
   const move = moves.find((m) => m.moveId === moveId);
   if (!move) return null;
-  move.undone = true;
-  await setLocal('moves', moves);
+  await setLocal('moves', moves.filter((m) => m.moveId !== moveId));
   const aliases = await getLocal('aliases', {});
   delete aliases[move.dest];
   await setLocal('aliases', aliases);

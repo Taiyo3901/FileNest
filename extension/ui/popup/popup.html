@@ -6,12 +6,14 @@
   <link rel="icon" href="../../icons/icon48.png">
   <link rel="stylesheet" href="../styles/tokens.css">
   <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/move-item.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <header class="row between">
+  <header class="row">
     <h1 id="product"></h1>
-    <label class="row">
+    <a href="#" id="openOptions" class="header-link">設定</a>
+    <label class="row pause">
       <span id="pauseLabel">自動移動 ON</span>
       <input type="checkbox" id="enabled" checked>
     </label>
@@ -33,7 +35,8 @@
       <span>このパス配下</span>
     </label>
     <input type="text" id="pathPrefix" class="hidden" aria-label="パスの接頭辞">
-    <div class="row" style="margin-top:8px">
+    <select id="destSelect" class="hidden" aria-label="保存先"></select>
+    <div class="row buttons">
       <button id="addBtn" class="primary">保存フォルダを選択して登録</button>
       <button id="removeBtn" class="danger hidden">ルールを削除</button>
     </div>
@@ -42,14 +45,14 @@
   </section>
 
   <section>
-    <h2>最近の移動</h2>
+    <div class="row between section-head">
+      <h2>最近の移動</h2>
+      <a href="#" id="openHistory" class="small">全ての履歴</a>
+    </div>
     <div id="recent" class="small muted">履歴なし</div>
   </section>
 
-  <section class="row between">
-    <span><a href="#" id="openOptions">詳細設定（設定・履歴）</a></span>
-    <span id="hostVersion" class="muted small"></span>
-  </section>
+  <div id="hostVersion" class="muted small footer"></div>
 
   <script type="module" src="popup.js"></script>
 </body>

@@ -1,0 +1,46 @@
+/* 移動履歴の 1 件（ポップアップと履歴画面で共通）。Chrome のダウンロード履歴に似せた行 */
+.move-item { border-top: 1px solid var(--line); }
+.move-item:first-child { border-top: 0; }
+.move-item > summary { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; cursor: pointer; list-style: none; }
+.move-item > summary::-webkit-details-marker { display: none; }
+.move-item > summary:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.move-item .main { flex: 1; min-width: 0; }
+.move-item .head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.move-item .file-name { flex: 1 1 140px; min-width: 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.move-item .tag { margin-left: 8px; }
+.move-item .buttons { display: flex; flex: none; gap: 6px; }
+.move-item .sub { margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.small-btn { min-height: 26px; padding: 2px 9px; font-size: 12px; }
+button.small-btn.danger { background: transparent; }
+.move-item .detail { padding: 0 12px 12px 50px; }
+.move-item .detail .meta { margin-top: 5px; line-height: 1.5; overflow-wrap: anywhere; }
+.move-item .detail .name { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.move-item .detail .name input { flex: 1 1 160px; min-height: 28px; padding: 3px 8px; }
+.move-item .detail .name button { min-height: 28px; padding: 3px 10px; font-size: 12px; }
+.move-item .detail .actions { margin-top: 8px; }
+
+/* ファイルのアイコン（折り返しの付いた書類。拡張子を載せる） */
+.file-icon { position: relative; flex: none; width: 28px; height: 36px; margin-top: 1px; border-radius: 3px 10px 3px 3px; background: var(--accent); color: var(--accent-fg); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; font-size: 8px; font-weight: 800; letter-spacing: .3px; overflow: hidden; }
+.file-icon::before { content: ''; position: absolute; top: 0; right: 0; width: 9px; height: 9px; background: rgba(255, 255, 255, .55); border-bottom-left-radius: 3px; }
+
+/* ファイルの URL: 1 行に省略し、ボタンで全文を表示する */
+.url-row { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.url-label { flex: none; }
+.url-text { flex: 0 1 auto; min-width: 0; font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.url-text.clamped { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.url-row button.link { flex: none; margin-left: auto; padding: 0 2px; }
+
+/* 開閉の矢印（詳細があることを示す） */
+.move-item > summary::before { content: ''; flex: none; align-self: center; width: 7px; height: 7px; margin-right: -2px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .12s ease; }
+.move-item[open] > summary::before { transform: rotate(45deg); }
+.move-item .file-name { color: var(--fg); }
+.move-item .detail { padding-left: 62px; }
+
+/* アイコンのボタン */
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; flex: none; width: 28px; min-width: 28px; min-height: 28px; height: 28px; padding: 0; line-height: 0; border: 1px solid transparent; border-radius: 50%; background: transparent; color: #111; }
+.icon-btn:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
+.icon-btn.danger { color: #c0392b; border-color: transparent; background: transparent; }
+.move-item.compact { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; }
+.icon-btn svg { display: block; flex: none; }
+.move-item .file-name-text { cursor: pointer; }
+.move-item .file-name-text:hover { color: var(--accent); text-decoration: underline; }
